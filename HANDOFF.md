@@ -1,6 +1,6 @@
 # HANDOFF — Shreyas-AI-Skills
 
-State, next step and blockers only (plus a CHECKPOINT at the top). Gotchas, bugs and fixes go in `docs/KNOWN-ISSUES.md`.
+State, next step and blockers only (plus a CHECKPOINT at the top). Gotchas, bugs, failed attempts and fixes go in `docs/KNOWN-ISSUES.md`.
 Keep under 60 lines. Replace old content; git keeps the history.
 
 ## Start line (owner pastes this to run a sprint unattended)

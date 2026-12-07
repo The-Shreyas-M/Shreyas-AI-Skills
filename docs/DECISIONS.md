@@ -2,6 +2,7 @@
 
 One line each, newest first: `date — decision or change — why`. Change requests from the owner go here too.
 
+- 2026-12-07 — HANDOFF template stays slim (state, next step, blockers); failed attempts go to KNOWN-ISSUES — chosen by the owner over a six-section handoff.
 - 2026-12-07 — Skill rule wording is written by the orchestrator, not a free-model worker — the wording is the design, and a brief would have to contain it verbatim.
 - 2026-12-07 — `TODO.md` holds only the current sprint; the next one is proposed in the checkpoint — smaller file read every session.
 - 2026-12-07 — Sprint archive is one file, `docs/sprints/archived-sprints.md`, never read by default.
