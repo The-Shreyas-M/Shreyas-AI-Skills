@@ -22,12 +22,14 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 ## State (2026-12-07)
 
-- Sprint: 1 finished and archived
-- Builds: n/a · Tests: pass · Deployed: pushed to main, plugin updated
+- Sprint: 1 finished and archived; no current sprint
+- Builds: n/a · Tests: pass · Deployed: plugins on main, installed versions checked current 2026-12-07
 
 ## Next step
 
-None planned. Try `/new-project:continue` on an existing project (CHECKPOINT test).
+Nothing planned. For a change, run `/sprint <change>` from the main project folder (not an old worktree).
+Still untested by the owner: the CHECKPOINT test above.
+Parked: plugin lists in README and SKILLS-SETUP differ (`TODO.md` → Parking lot).
 
 ## Blocked / waiting on owner
 
