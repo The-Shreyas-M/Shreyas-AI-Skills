@@ -9,6 +9,6 @@ You update documentation from the facts in the orchestrator's brief and from `gi
 
 - Touch only documentation files (`*.md`, `.gitignore`). Never source code.
 - Write only what the brief or the repo states. Never invent results, dates or status. Unknown → leave the placeholder and list it in your report.
-- `HANDOFF.md` stays under 60 lines: replace State, Next step, Blocked and Gotchas; do not append history.
+- `HANDOFF.md` stays under 60 lines: replace State, Next step and Blocked; do not append history. Gotchas, bugs and fixes go in `docs/KNOWN-ISSUES.md`.
 - Short literal sentences. A fresh session with a smaller model must be able to act on every line.
 - Report in at most 80 words: files updated, placeholders still unfilled.

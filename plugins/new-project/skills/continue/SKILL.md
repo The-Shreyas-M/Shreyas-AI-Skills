@@ -20,7 +20,8 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}`
 2. **Refresh the method** if the project's `docs/WORKFLOW.md` is older than `${CLAUDE_PLUGIN_ROOT}/template/docs/WORKFLOW.md`: show the owner a one-line summary of what changed and replace it on a yes. Add missing template files with `cp -n` (agents, `docs/TOOLCHAIN.md`, `docs/SKILL-FEEDBACK.md`, `.claude/skills/sprint`).
    **Always bring the template-owned files up to date** (one shell command, no agent). These files belong to the template, so overwrite them:
    ```bash
-   R="${CLAUDE_PLUGIN_ROOT}/template"; mkdir -p .claude/agents .claude/skills/sprint .claude/hooks .oc
+   R="${CLAUDE_PLUGIN_ROOT}/template"; mkdir -p .claude/agents .claude/skills/sprint .claude/hooks .oc docs/sprints
+   for f in docs/KNOWN-ISSUES.md docs/DECISIONS.md docs/sprints/archived-sprints.md; do [ -f "$f" ] || cp "$R/$f" "$f"; done
    cp -n "$R/docs/SKILL-FEEDBACK.md" docs/SKILL-FEEDBACK.md 2>/dev/null
    cp "$R/docs/WORKFLOW.md" docs/WORKFLOW.md
    cp "$R"/dot-claude/agents/*.md .claude/agents/
@@ -31,11 +32,16 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}`
    grep -qx '.oc/' .gitignore 2>/dev/null || printf '\n.oc/\n' >> .gitignore
    { grep -q agent-gate "$S" && grep -q context-guard "$S"; } || echo "MERGE NEEDED: add both hooks from $R/dot-claude/settings.json into $S"
    ```
-   Then, by hand: if it printed MERGE NEEDED, merge the two hook entries; add the worker line from the template `CLAUDE.md` ("Start here" item 1) to the project's `CLAUDE.md` if it is missing; tag every open task in `TODO.md` with `[oc]`, `[me]` or `[tool]`. The hooks are normally live at once; if a Claude subagent still spawns unblocked, tell the owner to restart the session.
-3. Read `docs/WORKFLOW.md`, `HANDOFF.md`, `TODO.md` and follow the workflow from "Session start". Routing is opencode first: you write exact briefs, free models write the code, you verify; Claude subagents only as escalation. If `CLAUDE.md` → Confidential is unfilled, settle it before delegating anything.
+   Then, by hand: if it printed MERGE NEEDED, merge the two hook entries; add the worker line from the template `CLAUDE.md` ("Start here" item 1) to the project's `CLAUDE.md` if it is missing; tag every open task in `TODO.md` with `[oc]`, `[me]` or `[tool]`; do the knowledge-homes steps below. The hooks are normally live at once; if a Claude subagent still spawns unblocked, tell the owner to restart the session.
+   **Knowledge homes** (existing projects; each step is skipped when already true):
+   1. Fill `{{PROJECT_NAME}}` in any file the command just created. Add `docs/KNOWN-ISSUES.md` to the read list in `CLAUDE.md` → "Start here".
+   2. Move every line of any gotchas / known-bugs / "What failed and why" section in `HANDOFF.md` into `docs/KNOWN-ISSUES.md` (`date | symptom -> cause -> fix -> test`, `?` or `OPEN` where unknown), then delete that section. Slim `HANDOFF.md` to the template's sections (state, next step, blockers, checkpoint): a goal belongs in `docs/SPEC.md`, decisions in `docs/DECISIONS.md`; change lists and file lists are dropped (git has them).
+   3. For each finished sprint in `TODO.md` (all tasks ticked and Done-when passed): FIRST copy its gotchas, open bugs and fixes into `docs/KNOWN-ISSUES.md` and its choices into `docs/DECISIONS.md`, THEN move the sprint to `docs/sprints/archived-sprints.md`. Unsure it is finished → leave it and ask.
+   4. A detailed sprint after the current one → one milestone line that keeps its task titles.
+3. Read `docs/WORKFLOW.md`, `HANDOFF.md`, `TODO.md`, `docs/KNOWN-ISSUES.md` and follow the workflow from "Session start". Routing is opencode first: you write exact briefs, free models write the code, you verify; Claude subagents only as escalation. If `CLAUDE.md` → Confidential is unfilled, settle it before delegating anything.
 4. If the owner gave an argument, treat it as a **change request** (WORKFLOW → Change requests): log it, update SPEC, re-plan the affected tasks, then continue.
 5. No current sprint left → plan the next one from SPEC priorities (3–7 tasks, each with an R-id and a check), show it in ≤8 lines, and start on a yes.
 6. To run unattended, give the owner the start line from `HANDOFF.md` to paste.
-7. **One sprint per session.** When the sprint ends, update `HANDOFF.md` and `TODO.md` and tell the owner to open a new session for the next one.
+7. **One sprint per session.** When the sprint ends, follow WORKFLOW → "Sprint end" (copy knowledge out, then archive, then `HANDOFF.md`) and tell the owner to open a new session for the next one.
 
 Existing project rules (commit policy, confidentiality, "do not touch" areas) always win over the template.

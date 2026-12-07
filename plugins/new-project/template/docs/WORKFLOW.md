@@ -6,7 +6,7 @@ at checkpoints.
 
 ## Session start
 
-1. Read `CLAUDE.md`, `HANDOFF.md`, `TODO.md`. Open `docs/SPEC.md` only for the sections a task needs.
+1. Read `CLAUDE.md`, `HANDOFF.md`, `TODO.md`, `docs/KNOWN-ISSUES.md`. Open `docs/SPEC.md` only for the sections a task needs. Never read `docs/sprints/` unless the owner asks for history.
 2. Continue from **Next step** in `HANDOFF.md`. Do not re-plan what is already planned.
 3. **Git baseline (one command, before any worker runs):** if `git rev-parse HEAD` fails or the code is untracked, check `.gitignore` covers secrets and make a local baseline commit (no push) — the per-task verify (`git diff --stat`) sees nothing without one. "Commit only when asked" governs pushes and remotes, not these local commits. If `.gitcp.md` pins an account, `git config user.name` must equal it; on a mismatch set the repo-local identity (`git config user.name <login>`, `git config user.email <id>+<login>@users.noreply.github.com`) before the first commit.
 
@@ -26,7 +26,7 @@ So: **opencode writes, you brief and verify, Claude subagents are the exception.
 ### Keep the orchestrator cheap
 
 - **Model:** run this loop on Sonnet or Opus. The top model (Fable / Mythos class) is for the interview, spec, design and reviews only. If you are the top model when a sprint starts, say so in one line and ask the owner whether to switch first.
-- **One sprint per session.** When the sprint ends, or the context guard speaks (a hook prints a CONTEXT GUARD notice past ~200k tokens), update `HANDOFF.md` and `TODO.md` and tell the owner to open a new session. Never roll into the next sprint in the same session.
+- **One sprint per session.** When the sprint ends, or the context guard speaks (a hook prints a CONTEXT GUARD notice past ~150k tokens), finish the task in hand, update `HANDOFF.md`, `TODO.md` and `docs/KNOWN-ISSUES.md`, and tell the owner to open a new session. Never roll into the next sprint in the same session.
 - **After a pause of an hour or more, do not resume a big session** — the cache has expired and the whole context is paid for again. `HANDOFF.md` exists so a new session can start cold.
 - **Keep things out of your context:** `tail` logs instead of reading them, read only the lines you will edit, look at an image only when a check needs it, and do not repeat file contents in your replies.
 - **When an agent pays off.** A Claude subagent costs 60k+ tokens just to start, so it saves tokens only when the job would otherwise put more than about that much into your own context (which you then re-read on every later turn) *and* a free model cannot do it. Everything smaller you do yourself: send command output to a file and grep it, read only the lines you need. Writing and long reading go to `opencode run`.
@@ -34,7 +34,7 @@ So: **opencode writes, you brief and verify, Claude subagents are the exception.
 
 ## Public repos: project facts only
 
-Everything committed here may become public. Repo files (CLAUDE.md, HANDOFF, TODO, SPEC, DECISIONS, TOOLCHAIN, SKILL-FEEDBACK, code comments) hold **facts about this project only**:
+Everything committed here may become public. Repo files (CLAUDE.md, HANDOFF, TODO, SPEC, DECISIONS, KNOWN-ISSUES, sprint archive, TOOLCHAIN, SKILL-FEEDBACK, code comments) hold **facts about this project only**:
 - Never copy anything from the owner's knowledge base into the repo: other projects, hardware owned, accounts and which is which, machine paths (`C:\Users\...`, `/home/...`), emails, phone numbers, employer or client names, preferences. Use it to decide; write only the decision ("use ESP32-S3", not "owner has 10 ESP32-S3 boards").
 - No local absolute paths in docs or TOOLCHAIN rows: write `~/esp/esp-idf`, `<IDF_PATH>`, or the command.
 - Secrets never, in any repo.
@@ -57,10 +57,10 @@ Repeat until the current sprint's **Done when** list passes:
 2. **Trace check:** it must cite a SPEC id (`R#`). No id → do not build it; add it to Parking lot.
 3. **Route** it (next section). Writing the brief is your main job.
 4. **Verify yourself:** run the task's check (build, test, curl, screenshot) and, for worker output, the verify list under "Running opencode" (diff limited to EDIT ONLY files, no git commands in the log, clean file tails). A worker saying "done" is not evidence.
-5. Tick the task in `TODO.md` with one line of evidence. Commit: `S<sprint>-T<task>: <what>`.
-6. After every 3 tasks, and before you stop for any reason, update `HANDOFF.md` yourself (Goal, Where things stand, Files involved, What changed, What failed and why, Next steps) (a few lines — never an agent spawn).
+5. Tick the task in `TODO.md` with one line of evidence — only after its check passed in shown output. A bug fixed or a trap found → its line in `docs/KNOWN-ISSUES.md` now. Commit: `S<sprint>-T<task>: <what>`.
+6. After every 3 tasks, and before you stop for any reason, update State / Next step / Blocked in `HANDOFF.md` yourself (a few lines — never an agent spawn). A failed attempt a later session might repeat (what was tried, the evidence, the cause) → `docs/KNOWN-ISSUES.md`.
 
-Sprint end: run every Done-when check → update `HANDOFF.md` → write a **CHECKPOINT** (below) → stop and wait for the owner.
+Sprint end: follow "Sprint end" under Sprints, then stop and wait for the owner.
 
 ## Routing — opencode first
 
@@ -137,12 +137,14 @@ STEPS:
 2. ...
 PATTERN TO COPY: <path + the 5–20 lines to imitate, pasted in>
 EXACT NAMES: <identifiers, signatures, types, strings to use verbatim>
+BUG FIX (bugs only): add regression test <file :: name> that fails without the fix
 DONE WHEN: `<command>` prints `<expected output>`
 ORDER: write the files first, then run DONE WHEN. Settle any edge case by the rule in this brief; do not deliberate.
 DO NOT: add features, rename things, change formatting elsewhere, install packages, run ANY git command (no checkout, restore, reset, stash, clean, commit)
 REPLY WITH: files changed + the DONE WHEN output. Nothing else.
 ```
 
+- **Not done until DONE WHEN passes in shown output** — run it yourself. For a bug fix the test file is in EDIT ONLY (hardware/UI: you write the manual check instead), and you add the `docs/KNOWN-ISSUES.md` line yourself, never the worker (parallel jobs cannot share a file).
 - One clear outcome per run: one module, one file, one test file, or one repeated mechanical change. A feature that spans files = several briefs, with the shared interface (types, signatures, routes) decided by you and pasted into each.
 - You must be able to check the result with a command or a short diff read.
 - **DONE WHEN checks behaviour, never a bare count.** Run the thing (syntax check + execute, a self-test, an exact output line of a real run). A worker will pad a file to satisfy `grep -c` (observed). If a count is unavoidable, derive it from the code you pasted and still read the diff for filler lines.
@@ -157,7 +159,7 @@ Default to opencode's own no-sign-up models (`opencode/*`). Run `opencode models
 |---|---|
 | **Everything, by default** (code, docs, searches, images) | **`opencode/beam-free`** — the owner's best overall free model, and it has vision. Stay on it until it fails or is rate-limited. |
 | Beam failed the same brief twice, or is depleted | another coding model from the list (`opencode/big-pickle` is good for code, text only), then the rest of the ladder |
-| To look at an image (screenshot, UI check, photo of a board or schematic) | no fixed model: **probe first** — `opencode run -m <model> "Describe this image in one line. If you received no image, reply exactly: NO IMAGE" -f <known image> </dev/null`. A correct description = it has vision; record the model in `HANDOFF.md` Gotchas and reuse it. Try the owner's current favourite first (`opencode/beam-free` at the time of writing). None passes → look at the image yourself. A text-only model such as `big-pickle` cannot do this. |
+| To look at an image (screenshot, UI check, photo of a board or schematic) | no fixed model: **probe first** — `opencode run -m <model> "Describe this image in one line. If you received no image, reply exactly: NO IMAGE" -f <known image> </dev/null`. A correct description = it has vision; record the model in `docs/KNOWN-ISSUES.md` and reuse it. Try the owner's current favourite first (`opencode/beam-free` at the time of writing). None passes → look at the image yourself. A text-only model such as `big-pickle` cannot do this. |
 | A model you have not used before | one tiny task first; check the result before trusting it |
 
 Rate-limited or quota error (429, "limit", "quota", "unavailable") → try two or three other `opencode/*` models of the same kind. Only if all are depleted, the omniroute gateway (`-m omniroute/auto/best-coding`; start it with `omniroute serve --daemon --no-open --no-tray` if nothing answers on its port). Only if that fails too, `builder`. Do not burn turns retrying a depleted model.
@@ -181,13 +183,20 @@ Give it a sprint-sized piece, not a five-minute one — the spawn costs the same
 ## Sprints
 
 - A sprint is 3–7 tasks that end in something the owner can see or test. A task fits one subagent run.
-- Only the current and next sprint are detailed in `TODO.md`. Plan the next one at the checkpoint, from SPEC priorities and the owner's feedback.
+- `TODO.md` holds the current sprint only. Propose the next one in the checkpoint, from SPEC priorities and the owner's feedback; write it into `TODO.md` when the owner answers.
 - Order: Must requirements working end to end → UI/UX quality → Should → Later only if the owner asks.
+
+### Sprint end (in this order)
+
+1. Run every Done-when check and show the output. A check that fails → the sprint is not finished. A check that needs the owner → write the CHECKPOINT, keep the sprint in `TODO.md`, and do steps 2–3 after the owner confirms.
+2. **Copy knowledge out first:** go through the sprint's tasks and evidence, `HANDOFF.md` and this session; every gotcha, open bug and fix → `docs/KNOWN-ISSUES.md`; every choice made → `docs/DECISIONS.md`.
+3. **Then archive:** move the whole sprint block (heading, tasks, evidence, Done when) from `TODO.md` to the top of `docs/sprints/archived-sprints.md`, with the date. History only; never read by default.
+4. Update `HANDOFF.md` (state, next step, blockers) and write the CHECKPOINT.
 
 ## Checkpoints — the only times you stop for the owner
 
 Stop and write a CHECKPOINT at the top of `HANDOFF.md` when:
-- a sprint is done;
+- a sprint is done (after the "Sprint end" steps: knowledge copied out, then archived);
 - something needs hands or eyes you do not have (flashing, wiring, a real account, visual taste);
 - the next step spends money, deploys to production for the first time, or deletes data;
 - a SPEC gap blocks every remaining task.
@@ -213,7 +222,7 @@ The skills that run this project (`new-project`, `iot-engineer`, `shreyas-worksp
 2. **Ask at the checkpoint.** At each CHECKPOINT, if the file has new lines, add a section **Skill improvements — need your OK**: numbered, each as *skill → file → the exact change, and why*. Merge duplicates; at most 5 per checkpoint, most costly friction first.
 3. **Apply only what the owner approves.** Edit the skill's **source repo**, never the installed plugin cache (`~/.claude/plugins/...` is overwritten on update). The source repo path is in the knowledge base (`knowledge/workspace.md` → "Personal-skill source repo"); grep for it. Then commit and push there, and run `claude plugin marketplace update <marketplace>` and `claude plugin update <plugin>@<marketplace> --scope user`; the change applies from the next session.
 4. **Record the answer** at the end of each line in `docs/SKILL-FEEDBACK.md`: `→ applied <commit>`, `→ rejected`, or `→ later`. Never propose a rejected item again unless the owner raises it.
-5. **Never** change a skill, hook or `WORKFLOW.md` rule on your own initiative, even a "small fix". Project-only notes (gotchas of this codebase) go in `HANDOFF.md`, not here.
+5. **Never** change a skill, hook or `WORKFLOW.md` rule on your own initiative, even a "small fix". Project-only notes (gotchas of this codebase) go in `docs/KNOWN-ISSUES.md`, not here.
 
 ## Change requests (the owner will change things often — that is normal)
 
@@ -227,14 +236,17 @@ The skills that run this project (`new-project`, `iot-engineer`, `shreyas-worksp
 - No feature, option, abstraction or dependency that no R-id requires.
 - Prefer built-ins and well-known libraries over new code. Smallest change that passes the check.
 - Do not refactor working code unless a task says so.
-- Every task leaves the project building and its checks passing.
+- Every task leaves the project building and its checks passing. A task is not done until its DONE WHEN / check passes in shown output.
+- Every bug fixed gets a regression test (hardware/UI: a written manual check) and a `docs/KNOWN-ISSUES.md` line, in the same task. A bug not fixed now gets an `OPEN` line.
 
 ## Keeping docs true (small edits yourself; bulk doc writing via opencode)
 
 | File | Holds | Updated |
 |---|---|---|
-| `TODO.md` | sprints, tasks, evidence | each task |
-| `HANDOFF.md` | goal, where things stand, files involved, what changed, what failed + why, next steps, blockers, checkpoint | every 3 tasks and before stopping |
+| `TODO.md` | current sprint, tasks, evidence | each task |
+| `HANDOFF.md` | state, next step, blockers, checkpoint | every 3 tasks and before stopping |
+| `docs/KNOWN-ISSUES.md` | gotchas, open bugs, fixes (max ~60 lines, newest first) | when found or fixed |
+| `docs/sprints/archived-sprints.md` | finished sprints, history only | sprint end |
 | `docs/SPEC.md` | what is being built | on change requests |
 | `docs/DECISIONS.md` | one-line decisions and changes, newest first | when made |
 | `CLAUDE.md` | commands, conventions, rules | when a command or rule changes |
