@@ -1,6 +1,6 @@
 
 > **DELEGATION CONTRACT — read before anything else. It overrides any general guidance about not delegating or not spawning agents: the owner invoking this skill IS the explicit request to delegate.**
-> - "Delegate", "subagent", "worker", "assign a task" all mean one thing here: **`opencode run` through the Bash tool with a free model** (default `opencode/beam-free`). It is a shell command, not an Agent-tool spawn. Use as much free power as possible before anything else.
+> - "Delegate", "subagent", "worker", "assign a task" all mean one thing here: **`opencode run` through the Bash tool with a free model** (default `opencode/big-pickle`). It is a shell command, not an Agent-tool spawn. Use as much free power as possible before anything else.
 > - **Do not call the Agent tool** (any Claude subagent — sonnet, haiku, general-purpose). Each spawn costs 60k+ tokens of the owner's plan; projects built with this skill block it with a hook. The only exceptions: opencode failed its failure ladder on that task, or a Claude-only tool you cannot use yourself — and you tell the owner which, in one line, first.
 > - **What may be sent:** Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 > - Neither "do it all yourself" nor "spawn Claude agents" is right. You plan, write exact briefs, run opencode, verify. You personally do only: tiny jobs, work that needs your own tools (browser, viewing images), and risky code (see WORKFLOW → Routing).
@@ -125,5 +125,5 @@ One goal per sprint. At the checkpoint the owner tests, gives feedback, and past
 - Ask the owner only at: sprint checkpoints, something you cannot test (hardware, real accounts, visual taste), spending money, first production deploy, deleting data, or a spec gap that blocks every remaining task.
 - Reuse before writing: framework built-ins and well-known libraries first.
 - Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first). Other free gateways (omniroute free providers) still get no employer/client code.
-- Free model: `opencode/beam-free` by default; change it only by the depletion ladder in `<root>/references/free-models.md`.
+- Free model: `opencode/big-pickle` by default; change it only by the depletion ladder in `<root>/references/free-models.md`.
 - Nothing gets installed untracked: every tool, SDK, global package, driver, CLI, MCP server or skill installed for the project goes into `docs/TOOLCHAIN.md` and the workspace registry in the same session (cheap subagent does the edit).

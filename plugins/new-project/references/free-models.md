@@ -4,13 +4,13 @@ The full rules (routing, the tested command, the exact brief, the failure ladder
 
 ## Default
 
-**`opencode/beam-free` for everything** — code, docs, searches and images (it has vision). It is the owner's best overall free model. Stay on it until it fails the same brief twice or is rate-limited; only then run `opencode models` and try another (`opencode/big-pickle` is good for code but text-only).
+**`opencode/big-pickle` for code, docs and searches.** It is **text only (no vision)**: never give it an image (see Images). Stay on it until it fails the same brief twice or is rate-limited; only then run `opencode models` and try another.
 
 ## Command (tested shape)
 
 ```bash
 mkdir -p .oc
-timeout 600 opencode run -m opencode/beam-free --auto "Do the task described in the file .oc/<task>.md. Follow it exactly." </dev/null > .oc/<task>.log 2>&1; tail -c 600 .oc/<task>.log
+timeout 600 opencode run -m opencode/big-pickle --auto "Do the task described in the file .oc/<task>.md. Follow it exactly." </dev/null > .oc/<task>.log 2>&1; tail -c 600 .oc/<task>.log
 ```
 
 - Message first; `</dev/null` required; output to a log file. `-f <file>` before the message hangs — attach an image with `-f <image>` after the message.
@@ -19,7 +19,7 @@ timeout 600 opencode run -m opencode/beam-free --auto "Do the task described in 
 
 ## Images
 
-Before trusting a model other than beam with an image, probe it once:
+The default model cannot see images. Before trusting any model with one, probe it once:
 
 ```bash
 opencode run -m <model> "Describe this image in one line. If you received no image, reply exactly: NO IMAGE" -f <a small image whose content you know> </dev/null

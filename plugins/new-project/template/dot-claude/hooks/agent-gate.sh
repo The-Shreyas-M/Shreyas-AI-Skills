@@ -13,7 +13,7 @@ done
 [ -s .oc/ALLOW_CLAUDE_AGENT ] && exit 0
 cat >&2 <<EOF
 BLOCKED by this project's rule: Claude subagents cost 60k+ tokens of the owner's plan per spawn.
-Use a free model instead:  opencode run  through the Bash tool (default model opencode/beam-free).
+Use a free model instead:  opencode run  through the Bash tool (default model opencode/big-pickle; no vision).
 Command and brief format: docs/WORKFLOW.md -> "Running opencode". That is what "delegate" and "subagent" mean here.
 A Claude subagent is allowed only for: (1) opencode failed its failure ladder on this task,
 (2) the task needs a Claude-only tool you cannot use yourself. If one applies, write the task and the

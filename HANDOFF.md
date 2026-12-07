@@ -7,8 +7,8 @@ Keep under 60 lines. Replace old content; git keeps the history.
 Built: KNOWN-ISSUES and sprint archive; bug discipline; context guard at 150k.
 Please test: 1. Start a new session in an existing project and run `/new-project:continue` — expect `docs/KNOWN-ISSUES.md` to appear and gotchas to move out of HANDOFF.
 Need from you: nothing blocking.
-Next sprint (proposed): replace the unavailable default worker model.
-Skill improvements — need your OK: 1. new-project → template, skills and `references/free-models.md` → change the default from `opencode/beam-free` (not listed by `opencode models`) to a listed model such as `opencode/big-pickle` (text only, no vision).
+Next sprint (proposed): none.
+Skill improvements: default worker model changed to `opencode/big-pickle` (approved and applied).
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -27,7 +27,7 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 ## Next step
 
-Owner answers the CHECKPOINT.
+None planned. Try `/new-project:continue` on an existing project (CHECKPOINT test).
 
 ## Blocked / waiting on owner
 

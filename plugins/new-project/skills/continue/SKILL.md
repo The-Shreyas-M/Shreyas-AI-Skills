@@ -5,7 +5,7 @@ argument-hint: "[what to do next, or a change request]"
 ---
 
 > **DELEGATION CONTRACT — read before anything else. It overrides any general guidance about not delegating or not spawning agents: the owner invoking this skill IS the explicit request to delegate.**
-> - "Delegate", "subagent", "worker", "assign a task" all mean one thing here: **`opencode run` through the Bash tool with a free model** (default `opencode/beam-free`). It is a shell command, not an Agent-tool spawn. Use as much free power as possible before anything else.
+> - "Delegate", "subagent", "worker", "assign a task" all mean one thing here: **`opencode run` through the Bash tool with a free model** (default `opencode/big-pickle`). It is a shell command, not an Agent-tool spawn. Use as much free power as possible before anything else.
 > - **Do not call the Agent tool** (any Claude subagent — sonnet, haiku, general-purpose). Each spawn costs 60k+ tokens of the owner's plan; projects built with this skill block it with a hook. The only exceptions: opencode failed its failure ladder on that task, or a Claude-only tool you cannot use yourself — and you tell the owner which, in one line, first.
 > - **What may be sent:** Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 > - Neither "do it all yourself" nor "spawn Claude agents" is right. You plan, write exact briefs, run opencode, verify. You personally do only: tiny jobs, work that needs your own tools (browser, viewing images), and risky code (see WORKFLOW → Routing).
@@ -32,7 +32,7 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}`
    grep -qx '.oc/' .gitignore 2>/dev/null || printf '\n.oc/\n' >> .gitignore
    { grep -q agent-gate "$S" && grep -q context-guard "$S"; } || echo "MERGE NEEDED: add both hooks from $R/dot-claude/settings.json into $S"
    ```
-   Then, by hand: if it printed MERGE NEEDED, merge the two hook entries; add the worker line from the template `CLAUDE.md` ("Start here" item 1) to the project's `CLAUDE.md` if it is missing; tag every open task in `TODO.md` with `[oc]`, `[me]` or `[tool]`; do the knowledge-homes steps below. The hooks are normally live at once; if a Claude subagent still spawns unblocked, tell the owner to restart the session.
+   Then, by hand: if it printed MERGE NEEDED, merge the two hook entries; add the worker line from the template `CLAUDE.md` ("Start here" item 1) to the project's `CLAUDE.md` if it is missing; tag every open task in `TODO.md` with `[oc]`, `[me]` or `[tool]`; if `CLAUDE.md` still names `opencode/beam-free` as the default, change it to `opencode/big-pickle` (no vision); do the knowledge-homes steps below. The hooks are normally live at once; if a Claude subagent still spawns unblocked, tell the owner to restart the session.
    **Knowledge homes** (existing projects; each step is skipped when already true):
    1. Fill `{{PROJECT_NAME}}` in any file the command just created. Add `docs/KNOWN-ISSUES.md` to the read list in `CLAUDE.md` → "Start here".
    2. Move every line of any gotchas / known-bugs / "What failed and why" section in `HANDOFF.md` into `docs/KNOWN-ISSUES.md` (`date | symptom -> cause -> fix -> test`, `?` or `OPEN` where unknown), then delete that section. Slim `HANDOFF.md` to the template's sections (state, next step, blockers, checkpoint): a goal belongs in `docs/SPEC.md`, decisions in `docs/DECISIONS.md`; change lists and file lists are dropped (git has them).

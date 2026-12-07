@@ -5,4 +5,4 @@ Nothing here is applied without the owner's yes.
 
 `date | skill or file | what happened | proposed change → applied <commit> / rejected / later`
 
-2026-12-07 | new-project template + free-models | default model opencode/beam-free is unavailable | pick a new default model that `opencode models` lists
+2026-12-07 | new-project template + free-models | default model opencode/beam-free is unavailable | pick a new default model that `opencode models` lists → applied (default is opencode/big-pickle)

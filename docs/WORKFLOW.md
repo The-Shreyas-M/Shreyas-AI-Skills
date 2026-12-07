@@ -97,7 +97,7 @@ Tasks that touch **different** files → several opencode runs in parallel (run 
 ```bash
 mkdir -p .oc            # .oc/ is in .gitignore; briefs and logs live there
 # write the brief to .oc/<task>.md with your file-writing tool, then:
-timeout 600 opencode run -m opencode/beam-free --auto "Do the task described in the file .oc/<task>.md. Follow it exactly." </dev/null > .oc/<task>.log 2>&1; tail -c 600 .oc/<task>.log
+timeout 600 opencode run -m opencode/big-pickle --auto "Do the task described in the file .oc/<task>.md. Follow it exactly." </dev/null > .oc/<task>.log 2>&1; tail -c 600 .oc/<task>.log
 ```
 
 - The message comes **first**. `</dev/null` is required. Putting `-f <file>` before the message makes the command hang; to attach an image put `-f <image>` **after** the message.
@@ -117,7 +117,7 @@ Independent tasks on **different files** run in parallel — free models cost no
 
 ```bash
 for t in T3 T4 T5; do
-  ( timeout 600 opencode run -m opencode/beam-free --auto "Do the task described in the file .oc/$t.md. Follow it exactly." </dev/null > .oc/$t.log 2>&1; echo "$t exit=$?" >> .oc/DONE ) &
+  ( timeout 600 opencode run -m opencode/big-pickle --auto "Do the task described in the file .oc/$t.md. Follow it exactly." </dev/null > .oc/$t.log 2>&1; echo "$t exit=$?" >> .oc/DONE ) &
 done; wait; cat .oc/DONE; rm -f .oc/DONE
 ```
 
@@ -157,9 +157,9 @@ Default to opencode's own no-sign-up models (`opencode/*`). Run `opencode models
 
 | Task needs | Pick |
 |---|---|
-| **Everything, by default** (code, docs, searches, images) | **`opencode/beam-free`** — the owner's best overall free model, and it has vision. Stay on it until it fails or is rate-limited. |
-| Beam failed the same brief twice, or is depleted | another coding model from the list (`opencode/big-pickle` is good for code, text only), then the rest of the ladder |
-| To look at an image (screenshot, UI check, photo of a board or schematic) | no fixed model: **probe first** — `opencode run -m <model> "Describe this image in one line. If you received no image, reply exactly: NO IMAGE" -f <known image> </dev/null`. A correct description = it has vision; record the model in `docs/KNOWN-ISSUES.md` and reuse it. Try the owner's current favourite first (`opencode/beam-free` at the time of writing). None passes → look at the image yourself. A text-only model such as `big-pickle` cannot do this. |
+| **Everything written or searched, by default** (code, docs, searches) | **`opencode/big-pickle`** — good for code. **Text only: no vision**, never give it an image. Stay on it until it fails or is rate-limited. |
+| Big Pickle failed the same brief twice, or is depleted | another coding model from `opencode models`, then the rest of the ladder |
+| To look at an image (screenshot, UI check, photo of a board or schematic) | no fixed model: **probe first** — `opencode run -m <model> "Describe this image in one line. If you received no image, reply exactly: NO IMAGE" -f <known image> </dev/null`. A correct description = it has vision; record the model in `docs/KNOWN-ISSUES.md` and reuse it. None passes → look at the image yourself. The default `opencode/big-pickle` has no vision and cannot do this. |
 | A model you have not used before | one tiny task first; check the result before trusting it |
 
 Rate-limited or quota error (429, "limit", "quota", "unavailable") → try two or three other `opencode/*` models of the same kind. Only if all are depleted, the omniroute gateway (`-m omniroute/auto/best-coding`; start it with `omniroute serve --daemon --no-open --no-tray` if nothing answers on its port). Only if that fails too, `builder`. Do not burn turns retrying a depleted model.
