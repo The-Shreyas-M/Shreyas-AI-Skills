@@ -1,0 +1,6 @@
+# opencode briefs and logs
+.oc/
+# local Claude files
+.claude/worktrees/
+.claude/settings.local.json
+.gitcp.md
