@@ -1,6 +1,6 @@
 ---
 name: builder
-description: ESCALATION ONLY — not the default code writer. The default writer is a free model through `opencode run` (see docs/WORKFLOW.md → Routing). Use builder only when opencode has failed the failure ladder, when the project is confidential (client/employer code), in a cloud session where opencode does not exist, or for a task that truly cannot be split. Each spawn costs 60k+ tokens of the owner's plan, so give it a sprint-sized brief.
+description: ESCALATION ONLY — not the default code writer. The default writer is a free model through `opencode run` (see docs/WORKFLOW.md → Routing). Use builder only when opencode has failed the failure ladder, in a cloud session where opencode does not exist, or for a task that truly cannot be split. Each spawn costs 60k+ tokens of the owner's plan, so give it a sprint-sized brief.
 model: sonnet
 ---
 

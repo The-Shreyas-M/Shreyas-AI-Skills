@@ -58,7 +58,7 @@ Repeat until the current sprint's **Done when** list passes:
 3. **Route** it (next section). Writing the brief is your main job.
 4. **Verify yourself:** run the task's check (build, test, curl, screenshot) and, for worker output, the verify list under "Running opencode" (diff limited to EDIT ONLY files, no git commands in the log, clean file tails). A worker saying "done" is not evidence.
 5. Tick the task in `TODO.md` with one line of evidence. Commit: `S<sprint>-T<task>: <what>`.
-6. After every 3 tasks, and before you stop for any reason, update State / Next step in `HANDOFF.md` yourself (a few lines — never an agent spawn).
+6. After every 3 tasks, and before you stop for any reason, update `HANDOFF.md` yourself (Goal, Where things stand, Files involved, What changed, What failed and why, Next steps) (a few lines — never an agent spawn).
 
 Sprint end: run every Done-when check → update `HANDOFF.md` → write a **CHECKPOINT** (below) → stop and wait for the owner.
 
@@ -81,14 +81,14 @@ Sprint end: run every Done-when check → update `HANDOFF.md` → write a **CHEC
 Decide in this order for every task:
 
 1. **Tiny** (about three tool calls or fewer: a lookup, a one-line fix, ticking a box, a doc row, running a command) → do it yourself. Never spawn anything for these.
-2. **Any writing of code, tests, config, scripts or docs → opencode** (the default writer, on every project that is not confidential). If you cannot write an exact brief yet, that means *you* still owe a decision: settle the interface, split the task smaller, paste in the pattern — then brief it. "Hard to brief" is not a reason to use sonnet.
+2. **Any writing of code, tests, config, scripts or docs → opencode** (the default writer, on every project). If you cannot write an exact brief yet, that means *you* still owe a decision: settle the interface, split the task smaller, paste in the pattern — then brief it. "Hard to brief" is not a reason to use sonnet.
 3. **Broad search or a long log** that would cost you more than ~5,000 tokens to read → opencode with a read-only brief ("list every file that …", "give the first error and its file:line") or, if it needs Claude-only tools, one `scout`.
-4. **`builder` (sonnet) — escalation only.** Use it when: opencode failed per the ladder below; the project is confidential; this is a cloud session; or the task truly cannot be split (rare — write the reason in `docs/DECISIONS.md`).
+4. **`builder` (sonnet) — escalation only.** Use it when: opencode failed per the ladder below; this is a cloud session; or the task truly cannot be split (rare — write the reason in `docs/DECISIONS.md`).
 5. **You:** architecture, interfaces between modules, root-cause debugging, reviewing diffs, anything ambiguous.
 
 Tasks that touch **different** files → several opencode runs in parallel (run them in the background). Tasks that touch the **same** file run one after another, never in parallel — list each brief's EDIT ONLY files and check for overlap before dispatching.
 
-**Confidential project** (`CLAUDE.md` → Confidential says client/employer code): opencode and every free gateway are off. `builder` is the writer; keep spawns few by giving it whole sprint-sized briefs. Never send secrets to any worker.
+**Client/employer project:** opencode is allowed and stays the default writer; other free gateways are off. Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 
 **Usage limit.** You cannot see how much of the limit is left, so run opencode-first at all times. If the owner says the limit is close, or a Claude subagent call fails with a usage/rate-limit error: write `HANDOFF.md` first (so the work survives a cut-off), then spawn **no** Claude subagents for the rest of the session — everything writable goes through opencode, you only brief and verify, in short turns.
 
@@ -234,7 +234,7 @@ The skills that run this project (`new-project`, `iot-engineer`, `shreyas-worksp
 | File | Holds | Updated |
 |---|---|---|
 | `TODO.md` | sprints, tasks, evidence | each task |
-| `HANDOFF.md` | state, next step, blockers, checkpoint | every 3 tasks and before stopping |
+| `HANDOFF.md` | goal, where things stand, files involved, what changed, what failed + why, next steps, blockers, checkpoint | every 3 tasks and before stopping |
 | `docs/SPEC.md` | what is being built | on change requests |
 | `docs/DECISIONS.md` | one-line decisions and changes, newest first | when made |
 | `CLAUDE.md` | commands, conventions, rules | when a command or rule changes |

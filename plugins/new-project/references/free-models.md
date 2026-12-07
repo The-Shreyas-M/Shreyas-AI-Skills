@@ -37,4 +37,4 @@ Signs: HTTP 429, "limit", "quota", "Model is unavailable".
 
 ## Never
 
-Secrets, credentials, or employer/client code to any free model or free gateway.
+Secrets, credentials or personal info to any free model or free gateway. Employer/client code only through `opencode` (owner's standing rule), never through other free gateways.

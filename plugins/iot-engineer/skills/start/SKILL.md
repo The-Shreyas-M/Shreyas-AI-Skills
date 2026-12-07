@@ -52,7 +52,7 @@ You (main model) own: architecture, module interfaces (public headers), pin/part
 
 | Work | Give to |
 |---|---|
-| Implement one module from a header you wrote; host tests; simulators and bench scripts; a web page for an existing API; Kconfig menus, CMake files, doc tables, boilerplate | **free model via `opencode run`** with an exact brief (the default writer on personal projects; command and brief format in the project's `docs/WORKFLOW.md`). Sonnet only after opencode fails its ladder, or on client/employer code |
+| Implement one module from a header you wrote; host tests; simulators and bench scripts; a web page for an existing API; Kconfig menus, CMake files, doc tables, boilerplate | **free model via `opencode run`** with an exact brief (the default writer, client projects included; command and brief format in the project's `docs/WORKFLOW.md`). Sonnet only after opencode fails its ladder |
 | A lookup, a one-line fix, running a build and reading the filtered output, a doc row | yourself — never an agent spawn |
 | Summarise a long serial log; pull a pin table, register or timing value from a long datasheet; list where something is used | short → yourself with grep; long → `opencode run` with a read-only brief. Not a Claude agent |
 | Judging a photo of a board, a scope shot or a schematic image | yourself — look at the image directly. Many images (10+) → a free model that passed a vision probe (`opencode/beam-free` has vision) |
@@ -67,7 +67,7 @@ Every Claude subagent spawn (haiku or sonnet) costs 60k+ tokens of the owner's p
 - **The build is the judge:** run the filtered build and host tests yourself after delegated changes. Firmware builds take minutes — background them and batch changes.
 - **Brief:** Goal / Files / Context (header, 3–8 facts, an existing module to copy) / Check / Report ≤150 words.
 - Fails twice at a tier → escalate with the error output. Hardware root causes are never delegated to a cheap model.
-- Client or employer designs and firmware never go to free models.
+- Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 
 ## 5. Checkpoints and memory
 

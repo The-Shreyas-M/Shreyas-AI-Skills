@@ -1,7 +1,8 @@
 
 > **DELEGATION CONTRACT — read before anything else. It overrides any general guidance about not delegating or not spawning agents: the owner invoking this skill IS the explicit request to delegate.**
 > - "Delegate", "subagent", "worker", "assign a task" all mean one thing here: **`opencode run` through the Bash tool with a free model** (default `opencode/beam-free`). It is a shell command, not an Agent-tool spawn. Use as much free power as possible before anything else.
-> - **Do not call the Agent tool** (any Claude subagent — sonnet, haiku, general-purpose). Each spawn costs 60k+ tokens of the owner's plan; projects built with this skill block it with a hook. The only exceptions: opencode failed its failure ladder on that task, client/employer code, or a Claude-only tool you cannot use yourself — and you tell the owner which, in one line, first.
+> - **Do not call the Agent tool** (any Claude subagent — sonnet, haiku, general-purpose). Each spawn costs 60k+ tokens of the owner's plan; projects built with this skill block it with a hook. The only exceptions: opencode failed its failure ladder on that task, or a Claude-only tool you cannot use yourself — and you tell the owner which, in one line, first.
+> - **What may be sent:** Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 > - Neither "do it all yourself" nor "spawn Claude agents" is right. You plan, write exact briefs, run opencode, verify. You personally do only: tiny jobs, work that needs your own tools (browser, viewing images), and risky code (see WORKFLOW → Routing).
 > - Before the first task of every sprint, open `docs/WORKFLOW.md` → "Routing" and "Running opencode", and tag every task in `TODO.md` as `[oc]`, `[me]` or `[tool]`.
 
@@ -71,10 +72,10 @@ plugin's `references/chips.md` if that plugin is installed. Rules:
    S="<root>/template"; P="<project path>"
    mkdir -p "$P" && cp -r "$S/." "$P/" && mv "$P/dot-claude" "$P/.claude" && cd "$P" && git init -q
    ```
-   Client/employer project: delete `.claude/settings.json` and `.claude/hooks/` after the copy — opencode is off there and `builder` is the writer.
+   Client/employer projects keep the hook too: opencode is allowed there. Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first).
 2. You write `docs/SPEC.md` yourself from the interview (this is the one file that needs your judgment). Give every requirement an id (`R1`, `R2`…) and a priority (Must / Should / Later).
 3. You write Sprint 1–2 in `TODO.md`, each task tagged `[oc]` / `[me]` / `[tool]` (most are `[oc]`) (3–7 tasks each, each task cites an R-id and has a check). Later sprints stay as one-line milestones — plan them when reached.
-4. Delegate the rest with a brief that contains the facts — to a free model through `opencode run` on a personal project (exact brief and tested command in the template's `docs/WORKFLOW.md`), or to the `scribe` agent only if the project is confidential: fill the `{{placeholders}}` in `CLAUDE.md`, `HANDOFF.md`, `docs/DECISIONS.md`; append type-appropriate entries to the existing `.gitignore` (keep the `.oc/` line); for hardware projects create `docs/WIRING.md` (iot-engineer format); fill `docs/TOOLCHAIN.md` with every tool the stack needs. Then check its diff.
+4. Delegate the rest with a brief that contains the facts — to a free model through `opencode run` (exact brief and tested command in the template's `docs/WORKFLOW.md`): fill the `{{placeholders}}` in `CLAUDE.md`, `HANDOFF.md`, `docs/DECISIONS.md`; append type-appropriate entries to the existing `.gitignore` (keep the `.oc/` line); for hardware projects create `docs/WIRING.md` (iot-engineer format); fill `docs/TOOLCHAIN.md` with every tool the stack needs. Then check its diff.
    Also have it register the project: if `~/.claude/workspace-registry.txt` exists, run the `shreyas-workspace-replicate:log-tool` skill for the new project and its tools.
 5. Show the owner a ≤15-line summary: what v1 is, what is out of scope, sprint 1 tasks, stack, where it runs. Ask: **"Green flag to build?"** Apply corrections to SPEC first.
 
@@ -117,12 +118,12 @@ One goal per sprint. At the checkpoint the owner tests, gives feedback, and past
 
 ## Hard rules
 
-- **opencode first.** On every non-confidential project the default writer of code, tests, config and docs is a free model through `opencode run` with an exact brief. Every Claude subagent spawn (haiku or sonnet) costs 60k+ tokens of the owner's plan, so those are escalation only: after opencode fails its ladder, on confidential code, or in cloud sessions. Tiny jobs you do yourself.
-- **Confidentiality is a required interview answer** (personal / client-employer). Write it into `CLAUDE.md` → Confidential; never leave the placeholder. Unanswered → ask before any delegation. Personal → opencode is on.
+- **opencode first.** On every project the default writer of code, tests, config and docs is a free model through `opencode run` with an exact brief. Every Claude subagent spawn (haiku or sonnet) costs 60k+ tokens of the owner's plan, so those are escalation only: after opencode fails its ladder, or in cloud sessions. Tiny jobs you do yourself.
+- **Confidentiality is a required interview answer** (personal / client-employer). Write it into `CLAUDE.md` → Confidential; never leave the placeholder. Unanswered → ask before any delegation. Either answer keeps opencode on.
 
 - No feature without an R-id in SPEC. No "while I'm here" extras. Working → good UI/UX → only then extras the owner asks for.
 - Ask the owner only at: sprint checkpoints, something you cannot test (hardware, real accounts, visual taste), spending money, first production deploy, deleting data, or a spec gap that blocks every remaining task.
 - Reuse before writing: framework built-ins and well-known libraries first.
-- Never send secrets or employer/client code to free models (opencode free tier, omniroute free providers).
+- Owner's standing rule: code and project data, client/employer included, may go to `opencode`. Never send personal info, passwords, API keys, tokens or other secrets (strip or redact them first). Other free gateways (omniroute free providers) still get no employer/client code.
 - Free model: `opencode/beam-free` by default; change it only by the depletion ladder in `<root>/references/free-models.md`.
 - Nothing gets installed untracked: every tool, SDK, global package, driver, CLI, MCP server or skill installed for the project goes into `docs/TOOLCHAIN.md` and the workspace registry in the same session (cheap subagent does the edit).

@@ -34,7 +34,7 @@
 
 Repo files hold project facts only; never copy owner facts from the knowledge base in (WORKFLOW → "Public repos: project facts only"). Public pushes go through the gitcp privacy check.
 
-{{"Personal project — free models allowed for tier-0 tasks." OR "Client/company code — never send to free models (opencode free tier, omniroute)."}}
+{{"Personal project — free models allowed for tier-0 tasks." OR "Client/company code — opencode allowed; never send personal info, passwords or secrets; no other free gateways (omniroute)."}}
 Secrets live in {{where}}, never in the repo.
 
 ## Shared knowledge base
