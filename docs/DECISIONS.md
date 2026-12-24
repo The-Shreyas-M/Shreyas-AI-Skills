@@ -2,6 +2,7 @@
 
 One line each, newest first: `date — decision or change — why`. Change requests from the owner go here too.
 
+- 2026-12-24 — Quality rules live in `engines/scripts/quality.md` (installed with the engines); skills point to it instead of copying. The Shorts engine carries its own copy of `tighten.py` because engines install separately.
 - 2026-12-24 — Owner asked for split screen on two-person podcasts, and the same quality and virality methods across all `ai-video` skills (R7, R8).
 - 2026-12-24 — Clip engine adopts ideas from the MIT project Clipmint (rubric, review pass, hook title, pause and filler cuts, progress bar) — owner asked for the best parts; our reframing, transcription, loudness and caption style stay.
 - 2026-12-07 — Default worker model is `opencode/big-pickle` (text only, no vision) — `beam-free` is no longer available.

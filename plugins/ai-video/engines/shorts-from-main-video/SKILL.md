@@ -85,7 +85,8 @@ Copy `references/config-example.json` next to the footage, edit, then:
 python scripts/make_short.py config.json
 ```
 Output: 1080x1920, 30 fps, h264/aac, about 15 Mbit/s, -14 LUFS, speed 1.1 (a bit faster = less boring; change `speed`).
-Layout: black canvas, b-roll 1080x608 at y=110, face 1080x1000 at y=740, captions centred at y=830, title at the top, yellow progress bar at the bottom. `face_crop: [x, y, w, h]` frames the face (source pixels); `null` = whole frame. A part with no `broll` is a full-screen face beat (good for the last emotional line).
+Layout: black canvas, b-roll 1080x608 at y=110, face 1080x1000 at y=740, captions centred at y=830, title at y=230 (below the app buttons), yellow progress bar at the bottom. `face_crop: [x, y, w, h]` frames the face (source pixels); `null` = whole frame. A part with no `broll` is a full-screen face beat (good for the last emotional line).
+Pauses over 0.6 s and fillers (um, uh) inside a line are cut out; `"keep_pauses": true` (whole config or one part) turns that off. Numbers are shown in the accent colour, and so are the words listed in `"emphasis"`.
 Work files go in `_work_<name>/` (delete after).
 
 ## 7. Check before saying done

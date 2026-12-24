@@ -4,6 +4,8 @@
   "out": "shorts/short-1.mp4",
   "speed": 1.1,
   "face_crop": null,
+  "keep_pauses": false,
+  "emphasis": ["website", "free"],
   "music": "music/calm-phonk.mp3",
   "music_start": 12,
   "music_volume": 0.55,

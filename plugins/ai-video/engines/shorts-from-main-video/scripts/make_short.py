@@ -17,6 +17,7 @@ ranges, face auto-framing, per-part zoom (open/push/punch), subtle SFX, SRT expo
 """
 import json, os, re, shutil, subprocess, sys
 from ffmpeg_path import ffmpeg_exe
+from pieces import is_key, pieces
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -231,6 +232,8 @@ def zoom_expr(mode, D):
 
 def beat(i, part):
     rs = ranges(part)
+    cut = pieces(rs, words, keep=part.get("keep_pauses", C.get("keep_pauses", False)))
+    rs = [(a, b) for a, b, _ in cut]
     D = sum(b - a for a, b in rs)
     v = [f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS,fps=30[v{k}];"
          f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[a{k}]" for k, (a, b) in enumerate(rs)]
@@ -263,18 +266,17 @@ def beat(i, part):
     run(inp + ["-filter_complex", fc, "-map", "[outv]", "-map", "[fa]", "-t", f"{D:.3f}",
                "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", "30",
                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", out])
-    return out, D, rs
+    return out, D, cut
 
 
 def caption_groups(beats):
     """[(start, end, [(s,e,text)...])] on the pre-speed timeline."""
     groups_out = []
-    for t0, rs in beats:
+    for t0, cut in beats:
         off, ws = 0.0, []
-        for a, b in rs:
-            for s, e, t in words:
-                if s >= a - 0.05 and e <= b + 0.2:
-                    ws.append((t0 + off + (s - a), t0 + off + (e - a), t))
+        for a, b, said in cut:
+            for s, e, t in said:
+                ws.append((t0 + off + max(0.0, s - a), t0 + off + min(b - a, e - a), t))
             off += b - a
         cur = []
         groups = []
@@ -296,12 +298,19 @@ def caption_groups(beats):
 
 
 def captions(groups):
+    emphasis = C.get("emphasis") or []
+
+    def show(x, spoken):
+        t = x[2].upper() if UPPER else x[2]
+        if spoken:
+            return (r"{\c%s\fscx114\fscy114}" % abgr(ACCENT)) + t + r"{\r}"
+        return (r"{\c%s}" % abgr(ACCENT)) + t + r"{\r}" if is_key(x[2], emphasis) else t
+
     ev = []
     for g in groups:
         for i, w in enumerate(g):
             end = max(g[i + 1][0] if i + 1 < len(g) else w[1] + 0.25, w[0] + 0.12)
-            txt = " ".join(((r"{\c%s\fscx114\fscy114}" % abgr(ACCENT)) + (x[2].upper() if UPPER else x[2]) + r"{\r}") if j == i
-                           else (x[2].upper() if UPPER else x[2]) for j, x in enumerate(g))
+            txt = " ".join(show(x, j == i) for j, x in enumerate(g))
             ev.append((w[0], end, r"{\an5\pos(540,%d)}" % CAP_Y + txt))
     ev.sort(key=lambda x: x[0])
     # never let two captions overlap (that produced garbled text)
@@ -335,7 +344,7 @@ for ti in C.get("titles", []):
     tit.append((s0, s1, ti["text"].replace("|", r"\N")))
 sc = lambda x: x / SPEED
 lines_ass = [f"Dialogue: 1,{ass_t(sc(s))},{ass_t(sc(e))},Cap,,0,0,0,,{b}" for s, e, b in ev if e - s > 0.05]
-lines_ass += [f"Dialogue: 2,{ass_t(sc(s))},{ass_t(sc(e))},Title,,0,0,0,,{{\\an8\\pos(540,70)\\fad(150,150)"
+lines_ass += [f"Dialogue: 2,{ass_t(sc(s))},{ass_t(sc(e))},Title,,0,0,0,,{{\\an8\\pos(540,230)\\fad(150,150)"
               f"\\fscx60\\fscy60\\t(0,200,\\fscx108\\fscy108)\\t(200,330,\\fscx100\\fscy100)}}{tx}" for s, e, tx in tit]
 HEAD = f"""[Script Info]
 ScriptType: v4.00+
