@@ -69,7 +69,9 @@ python run.py cut <project>
 This downloads the video (max 1080p) the first time, snaps every range to whole words, reframes
 each camera shot around the speaker's face (9:16, 1080x1920), and writes `clips/NN-title.mp4`.
 Pauses over 0.6 s and filler words (um, uh, hmm) are cut out; `--keep-pauses` turns that off for all
-clips, `"tighten": false` in clips.json for one. Shots with no detectable face (slides, b-roll) get a blurred-background "fit" layout.
+clips, `"tighten": false` in clips.json for one. A shot holding two speakers too far apart for one 9:16
+crop becomes a split screen (left speaker on top, no zooms, captions at the seam); `--no-split` or
+`"split": false` turns it off. Shots with no detectable face (slides, b-roll) get a blurred-background "fit" layout.
 Use `--horizontal` to keep 16:9, and `--clips 2,4` to redo only some.
 
 If the user requested raw cuts or no editing, deliver these cuts. Otherwise continue to the

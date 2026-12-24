@@ -128,7 +128,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                    f'\\t({a},{a + 1},\\alpha&H00&)\\t({a},{a + 110},0.6,\\fscy100)'
                    f'\\t({b},{b + 1},\\1c{col})}}')
             parts.append(tag + w['text'].replace('\\', '/').replace('{', '(').replace('}', ')').replace('\n', ' '))
-        text = f"{{\\pos({W // 2},{st['y']})}}" + ' '.join(parts)
+        text = f"{{\\pos({W // 2},{g.get('y', st['y'])})}}" + ' '.join(parts)
         events.append(f"Dialogue: 0,{t(g0)},{t(g['end'])},Cap,,0,0,0,,{text}")
     if hook:
         esc = lambda s: s.replace('\\', '/').replace('{', '(').replace('}', ')').replace('\n', ' ')

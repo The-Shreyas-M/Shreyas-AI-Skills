@@ -21,13 +21,13 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 ## State (2026-12-24)
 
-- Sprint: 2 finished and pushed; 3 planned, not started
-- Builds: n/a · Tests: 14 engine tests pass · Remotion render path changed but not rendered
+- Sprint: 2 finished and pushed; 3 in progress (T1, T2 split screen done; T3–T5 open)
+- Builds: n/a · Tests: 30 engine tests pass · Remotion render path changed but not rendered
 
 ## Next step
 
-Run Sprint 3 in `TODO.md` (R7 split screen, then R8 across `ai-video`). Push when done: the owner asked for pushes on this work.
-Still untested by the owner: the CHECKPOINT test above (only a generated test video was used, with no face and made-up word times).
+Sprint 3 T3: the R8 gap table, shown to the owner, then T4–T5. Push when done: the owner asked for pushes on this work.
+Still untested by the owner: the CHECKPOINT test above (only a generated test video was used, with no face and made-up word times). Split screen was only run on a composite two-face still; it needs a real two-person podcast.
 Parked: plugin lists in README and SKILLS-SETUP differ (`TODO.md` → Parking lot).
 
 ## Blocked / waiting on owner

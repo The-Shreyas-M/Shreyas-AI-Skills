@@ -19,6 +19,8 @@ No flashy transitions, emojis or motion graphics.
 - **"Captions higher/lower"**: `--caption-y` (centre line in px out of 1920; 1270 by default,
   about two-thirds down; around 1500 sits lower, around 1100 near mid-chest).
 - **"Bigger/smaller captions"**: `--size` (96 by default).
+- **"Don't split the screen" / "show only the speaker"**: `cut --no-split`, or `"split": false` on that clip.
+  Without it, check one frame of each split shot: both heads whole, neither panel showing the other person.
 - **"Too jumpy" / "it cut my pause"**: `cut --keep-pauses`, or `"tighten": false` on that clip.
 - **"No title card" / "no bar"**: `edit --no-hook` / `--no-progress`.
 - **"Not all caps"**: `--no-upper`.

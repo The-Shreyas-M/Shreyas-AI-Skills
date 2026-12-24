@@ -1,6 +1,6 @@
 ---
 name: clip
-description: Cut vertical Shorts/Reels from a long video, podcast or YouTube URL (/ai-video:clip) - transcribe, pick self-contained moments, auto face-reframe to 9:16, optional captions, zooms and sound effects.
+description: Cut vertical Shorts/Reels from a long video, podcast or YouTube URL (/ai-video:clip) - transcribe, pick self-contained moments, auto face-reframe to 9:16 with split screen for two speakers, optional captions, zooms and sound effects.
 argument-hint: "[video file or URL, number of clips]"
 ---
 

@@ -3,11 +3,12 @@
     python run.py cut <project>               # all clips
     python run.py cut <project> --clips 1,3   # only some
     python run.py cut <project> --horizontal  # keep 16:9 (no reframe)
+    python run.py cut <project> --no-split    # do not stack two speakers as split screen
 
 Downloads the video the first time (max 1080p). Snaps every range to whole words so nothing is
 cut mid-word, cuts long pauses and filler words unless --keep-pauses, reframes each camera shot
-around the speaker's face, and writes clips/NN-title.mp4 plus clips/NN-title.json (timing, words,
-focus point) used by `edit`.
+around the speaker's face (two speakers far apart are stacked as split screen), and writes
+clips/NN-title.mp4 plus clips/NN-title.json (timing, words, focus point) used by `edit`.
 """
 import argparse
 import sys
@@ -70,7 +71,7 @@ def boundary_warnings(ranges, words):
     return warns
 
 
-def build_clip(video, info, clip, words, out_mp4, horizontal=False, keep_pauses=False):
+def build_clip(video, info, clip, words, out_mp4, horizontal=False, keep_pauses=False, split=True):
     src_w, src_h = info['width'], info['height']
     fps = out_fps(info.get('fps', 30))
     parts, inputs, chains, labels = [], [], [], []
@@ -91,7 +92,8 @@ def build_clip(video, info, clip, words, out_mp4, horizontal=False, keep_pauses=
         if horizontal:
             range_shots = [{'a': 0, 'b': dur, 'mode': 'horizontal', 'focus': [src_w / 2, src_h * 0.4]}]
         else:
-            range_shots = plan_shots(analyse_range(video, start, dur, src_w, src_h), src_w, src_h)
+            range_shots = plan_shots(analyse_range(video, start, dur, src_w, src_h), src_w, src_h,
+                                     split=split and clip.get('split') is not False)
         rw = words[i0:i1 + 1]
         pieces, kept = ([(start, end)], rw) if keep_pauses or clip.get('tighten') is False \
             else tighten.segments(start, end, rw)
@@ -154,6 +156,7 @@ def main():
     ap.add_argument('--clips', default=None, help='comma list of clip ids, e.g. 1,3')
     ap.add_argument('--horizontal', action='store_true', help='keep the original 16:9 framing')
     ap.add_argument('--keep-pauses', action='store_true', help='do not cut long pauses and filler words')
+    ap.add_argument('--no-split', action='store_true', help='do not stack two speakers as split screen')
     ap.add_argument('--check', action='store_true', help='only check clip boundaries, cut nothing')
     a = ap.parse_args()
 
@@ -198,7 +201,7 @@ def main():
         name = f'{cid:02d}-{slugify(clip.get("title", "clip"), 40)}'
         out = out_dir / f'{name}.mp4'
         print(f'-> clip {cid}: "{clip.get("title")}"  ranges={clip["ranges"]}')
-        meta = build_clip(video, info, clip, words, out, a.horizontal, a.keep_pauses)
+        meta = build_clip(video, info, clip, words, out, a.horizontal, a.keep_pauses, not a.no_split)
         if not meta:
             print('   ! skipped (no words in its ranges)')
             continue

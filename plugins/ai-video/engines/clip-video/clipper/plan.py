@@ -83,6 +83,13 @@ def focus_at(shots, t):
     return shots[-1]['focus'] if shots else [W / 2, H * 0.4]
 
 
+def mode_at(shots, t):
+    for s in shots:
+        if s['t0'] <= t < s['t1']:
+            return s.get('mode')
+    return shots[-1].get('mode') if shots else None
+
+
 def beat_bounds(words, shots, splices, duration):
     """Times where the framing changes. Must-cuts: camera cuts and splices."""
     must = sorted({round(s['t0'], 3) for s in shots if s['t0'] > 0.3} | {s for s in splices if s > 0.3})
@@ -162,8 +169,12 @@ def build_camera(meta):
         keys.append({'f': f1, 's': round(s + DRIFT, 4), 'x': fx, 'y': fy, 'ease': 'linear'})
     cam = []
     for f in range(frames):
-        s, x, y = cam_at(keys, f)
-        cam.append([round(s, 4), round(x, 1), round(y, 1)])
+        t = f / fps
+        if mode_at(shots, t) == 'split':
+            cam.append([1.0, 540.0, 960.0])
+        else:
+            s, x, y = cam_at(keys, f)
+            cam.append([round(s, 4), round(x, 1), round(y, 1)])
     return keys, cam, transitions, list(zip(starts, ends))
 
 
@@ -279,13 +290,20 @@ def build(meta, brand, opts):
     keys, cam, transitions, beats = build_camera(meta) if opts.get('zoom', True) else \
         ([], [[1.0, W / 2, H / 2]] * int(round(meta['duration'] * fps)), [], [(0, meta['duration'])])
     caps = caption_groups(meta, upper=opts.get('uppercase', True)) if opts.get('captions', True) else []
+    shots = meta['shots']
+    for g in caps:
+        if mode_at(shots, g['start']) == 'split':
+            g['y'] = 960
+    hook = hook_card(meta.get('hook_text'), meta['duration']) if opts.get('hook', True) else None
+    if hook and any(s.get('mode') == 'split' and s['t0'] < hook['end'] for s in shots):
+        hook['y'] = 120
     return {
         'fps': fps, 'width': W, 'height': H,
         'duration': meta['duration'], 'frames': len(cam),
         'title': meta.get('title'),
         'camera_keys': keys, 'cam': cam,
         'captions': caps,
-        'hook': hook_card(meta.get('hook_text'), meta['duration']) if opts.get('hook', True) else None,
+        'hook': hook,
         'progress': bool(opts.get('progress', True)),
         'caption_style': {
             'font': opts.get('font', 'Montserrat ExtraBold'), 'font_file': opts.get('font_file', 'Montserrat-ExtraBold.ttf'),
