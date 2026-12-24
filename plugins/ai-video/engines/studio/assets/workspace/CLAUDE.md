@@ -38,3 +38,4 @@ After the owner approves an edit, **ASK which account(s) each video goes to** (l
 
 ## Style
 Read `References/brand-sheet.md` if present. Default house look of the Shorts: split screen (b-roll top, face bottom), word-by-word yellow captions, hook title, progress bar, 1.1x speed, quiet whooshes, ducked calm-phonk music.
+Quality bar for every video (scoring, second pass, safe zones, per-platform copy): `~/.claude/tools/video/scripts/quality.md`.

@@ -54,10 +54,8 @@ punchline, a rule or a call to action. Never end mid-thought, on "and…", or on
 Usually **3–8 clips** per video (about one per 4–8 minutes of strong content). Quality over count:
 3 great clips beat 8 average ones. If nothing is clip-worthy, say so.
 
-## Ranking (score 1–10)
-Rank by: hook strength (curiosity + relevance) > a clear payoff > emotional energy (conviction,
-humour, surprise) > quotability (a line someone would screenshot) > visual clarity (the speaker
-on camera, not a slide). Put the best clip first.
+## Ranking
+Score, review and write posting copy as in `~/.claude/tools/video/scripts/quality.md` (hook, flow, value, 0-99). Put the best clip first.
 
 ## Timestamps
 - Use the `[start-end]` seconds from `transcript.txt`. Start at the **start** of the hook line and
@@ -76,7 +74,7 @@ Write `output/<project>/clips.json`:
       "title": "Why Hard Work Isn't Enough",
       "hook": "Exact first line of the clip",
       "ranges": [[123.4, 171.9]],
-      "score": 9,
+      "score": 78,
       "hook_type": "contrarian",
       "why": "One sentence: why this works as a standalone short",
       "emphasis": ["broke", "ten", "million"],

@@ -10,4 +10,4 @@ One line each, newest first: `date — decision or change — why`. Change reque
 - 2026-12-07 — `TODO.md` holds only the current sprint; the next one is proposed in the checkpoint — smaller file read every session.
 - 2026-12-07 — Sprint archive is one file, `docs/sprints/archived-sprints.md`, never read by default.
 - 2026-12-07 — Repo brought under the new-project workflow.
-- 2026-12-24 — ai-video split screen: a shot with two steady faces too far apart for one 9:16 crop renders as top/bottom 9:8 panels (left speaker on top), no camera zoom, captions at the seam (y=960), hook title at y=120; faces that fit one crop are framed together; opt out with --no-split or "split": false.
+- 2026-12-24 — ai-video split screen: a shot with two steady faces too far apart for one 9:16 crop renders as top/bottom 9:8 panels (left speaker on top), no camera zoom, captions at the seam (y=960), hook title at y=230 (below the 220 px app zone; top face sits lower to clear it); faces that fit one crop are framed together; opt out with --no-split or "split": false.

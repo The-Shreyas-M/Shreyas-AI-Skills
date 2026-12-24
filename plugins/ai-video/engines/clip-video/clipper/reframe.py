@@ -135,7 +135,7 @@ def split_crops(pair, src_w, src_h):
     crops = []
     for i, (cx, cy, _) in enumerate(pair):
         x0 = min(max(cx * src_w - cw / 2, 0), src_w - cw)
-        y0 = min(max(cy * src_h - ch * (0.55 if i == 0 else 0.45), 0), src_h - ch)
+        y0 = min(max(cy * src_h - ch * (0.62 if i == 0 else 0.45), 0), src_h - ch)
         crops.append([_even(x0), _even(y0), cw, ch])
     return crops
 

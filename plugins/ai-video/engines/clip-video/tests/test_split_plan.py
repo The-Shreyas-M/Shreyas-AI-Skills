@@ -62,7 +62,7 @@ class SplitPlanTests(unittest.TestCase):
 
     def test_hook_y_when_split_starts_before_hook_ends(self):
         plan = self.plan(self.meta(hook_text='Make $500 today'))
-        self.assertEqual(plan['hook']['y'], 120)
+        self.assertEqual(plan['hook']['y'], 230)
 
     def test_hook_y_when_split_starts_after_hook_ends(self):
         meta = self.meta(hook_text='Make $500 today', shots=[

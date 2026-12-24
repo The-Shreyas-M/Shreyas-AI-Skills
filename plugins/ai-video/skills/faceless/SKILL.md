@@ -5,6 +5,7 @@ argument-hint: "[script, voiceover file, or project/site to promote]"
 ---
 
 The rules of `/ai-video:start` apply (hook first, worker does the build, review gate, account gate). When done -> `/ai-video:post`.
+Score and review the script against `~/.claude/tools/video/scripts/quality.md` before building; put its hook title and frame checks in the worker brief.
 If `~/.claude/tools/video/` or the tools below are missing: `python "${CLAUDE_PLUGIN_ROOT}/engines/install_engines.py"`, then `python ~/.claude/tools/video/scripts/install_modules.py`.
 
 # Faceless / no-footage videos

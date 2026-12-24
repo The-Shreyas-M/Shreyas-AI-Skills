@@ -34,6 +34,7 @@ If arguments were given, infer both. Otherwise ask ONE `AskUserQuestion` with tw
 7. **Post/schedule** only after an explicit go (`/ai-video:post`).
 
 ## Creative rules (learned from a failed first cut; always apply)
+- **Quality bar, every route:** read `~/.claude/tools/video/scripts/quality.md` and put it in the worker brief (score, second pass, hook title, safe zones, per-platform copy).
 1. **Hook first.** A Short shows AND says its hook in the first 1-3 s (bold claim, question, result), before any context. When clipping, move the hook line to the start. Never open on "hi", a title card or a warm-up. Check frames 0-3 s before delivering.
 2. **Lead with examples.** Promo/explainer videos open with the real result playing, then explain. Show, do not describe.
 3. **Captions come from the script when the audio is synthetic** (`~/.claude/tools/video/shorts-from-main-video/scripts/align_script.py`): script words shown, Whisper only times them; a mismatch like "Claude" heard as "clod" means the voice mispronounced it: reword and regenerate. For real recordings, proof-read names and brands first.

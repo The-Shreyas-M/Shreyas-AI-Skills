@@ -24,6 +24,7 @@ Workspace: its path is in `~/.claude/ai-video-editor.json` (key `workspace`; def
 7. Confirm what was done with channel name, times and links. Report failures verbatim; never retry an AMBIGUOUS job.
 
 ## Rules that never bend
+- Before asking for approval, check each file against `~/.claude/tools/video/scripts/quality.md`; `post.json` carries its per-platform copy.
 - Never modify `Raw Footage/`. Never post without explicit approval after the user saw the final files. Never put passwords/tokens in chat; the user creates accounts and does the one-time YouTube login (`post.py auth`).
 - `expected_channel` must match the channel the token controls (prevents posting to the wrong channel).
 - Music: only free-for-commercial-use tracks with the source noted.

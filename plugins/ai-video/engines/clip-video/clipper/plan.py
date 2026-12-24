@@ -296,7 +296,7 @@ def build(meta, brand, opts):
             g['y'] = 960
     hook = hook_card(meta.get('hook_text'), meta['duration']) if opts.get('hook', True) else None
     if hook and any(s.get('mode') == 'split' and s['t0'] < hook['end'] for s in shots):
-        hook['y'] = 120
+        hook['y'] = 230
     return {
         'fps': fps, 'width': W, 'height': H,
         'duration': meta['duration'], 'frames': len(cam),
