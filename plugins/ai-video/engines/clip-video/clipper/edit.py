@@ -88,6 +88,8 @@ def css_to_ass_size(px, font_file):
 def write_ass(plan, path):
     st, br = dict(plan['caption_style']), plan['brand']
     st['size'] = css_to_ass_size(st['size'], st['font_file'])
+    hook = plan.get('hook')
+    hook_size = css_to_ass_size(hook['size'] if hook else 68, st['font_file'])
     white, accent, outline = ass_color(br['text']), ass_color(br['accent']), ass_color(br['outline'])
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -99,6 +101,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{st['font']},{st['size']},{white},{white},{outline},&H64000000,0,0,0,0,100,100,1,0,1,{st['outline']},3,5,60,60,0,1
+Style: Hook,{st['font']},{hook_size},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,1,0,3,18,0,8,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -127,6 +130,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts.append(tag + w['text'].replace('\\', '/').replace('{', '(').replace('}', ')').replace('\n', ' '))
         text = f"{{\\pos({W // 2},{st['y']})}}" + ' '.join(parts)
         events.append(f"Dialogue: 0,{t(g0)},{t(g['end'])},Cap,,0,0,0,,{text}")
+    if hook:
+        esc = lambda s: s.replace('\\', '/').replace('{', '(').replace('}', ')').replace('\n', ' ')
+        body = r'\N'.join(esc(line) for line in hook['lines'])
+        events.append(
+            f"Dialogue: 1,0:00:00.00,{t(hook['end'])},Hook,,0,0,0,,"
+            f"{{\\an8\\pos(540,{hook['y']})\\fad(0,350)\\fscx80\\fscy80\\t(0,180,\\fscx100\\fscy100)}}{body}"
+        )
+    if plan.get('progress'):
+        dur = plan['duration']
+        dur_ms = int(round(dur * 1000))
+        shape = r'm 0 0 l 1080 0 1080 14 0 14{\p0}'
+        events.append(
+            f"Dialogue: 0,0:00:00.00,{t(dur)},Cap,,0,0,0,,"
+            f"{{\\an7\\pos(0,{H - 14})\\bord0\\shad0\\1c&HFFFFFF&\\1a&HC0&\\p1}}{shape}"
+        )
+        events.append(
+            f"Dialogue: 1,0:00:00.00,{t(dur)},Cap,,0,0,0,,"
+            f"{{\\an7\\pos(0,{H - 14})\\bord0\\shad0\\1c{accent}\\1a&H00&\\fscx0"
+            f"\\t(0,{dur_ms},\\fscx100)\\p1}}{shape}"
+        )
     Path(path).write_text(head + '\n'.join(events) + '\n', encoding='utf-8')
 
 
@@ -138,7 +161,7 @@ def render_python(clip_mp4, plan, audio_wav, out_mp4, workdir):
     font_dir = workdir / 'fonts'
     font_dir.mkdir(exist_ok=True)
     shutil.copy2(FONTS / plan['caption_style']['font_file'], font_dir / plan['caption_style']['font_file'])
-    vf = 'ass=captions.ass:fontsdir=fonts' if plan['captions'] else 'null'
+    vf = 'ass=captions.ass:fontsdir=fonts' if plan['captions'] or plan.get('hook') or plan.get('progress') else 'null'
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(clip_mp4), '-f', 'rawvideo', '-pix_fmt', 'bgr24',
                             '-r', str(plan['fps']), '-s', f'{W}x{H}', '-'], stdout=subprocess.PIPE)
     tmp = out_mp4.with_suffix('.part.mp4')
@@ -232,6 +255,8 @@ def main():
     ap.add_argument('--engine', default='python', choices=['python', 'remotion'])
     ap.add_argument('--no-zoom', action='store_true')
     ap.add_argument('--no-captions', action='store_true')
+    ap.add_argument('--no-hook', action='store_true', help='do not show the on-screen hook title')
+    ap.add_argument('--no-progress', action='store_true', help='no progress bar')
     ap.add_argument('--sfx', default='auto', choices=['auto', 'light', 'none'])
     ap.add_argument('--no-upper', action='store_true', help='sentence case captions instead of UPPERCASE')
     ap.add_argument('--caption-y', type=int, default=1270, help='caption centre line in px (0-1920)')
@@ -239,7 +264,7 @@ def main():
     ap.add_argument('--out', default=None, help='output folder (default <project>/edited)')
     a = ap.parse_args()
 
-    if a.engine == 'python' and not a.no_captions:
+    if a.engine == 'python' and not (a.no_captions and a.no_hook and a.no_progress):
         from .doctor import ffmpeg_has_filter
         if not ffmpeg_has_filter('ass'):
             die('This FFmpeg build lacks libass caption rendering. See START-HERE.md: '
@@ -260,7 +285,8 @@ def main():
     brand = brandlib.resolve(pdir, ensure_video(pdir, load_json(pdir / 'project.json')))
     print(f"-> brand colours: accent {brand['accent']} ({brand['source']})")
     opts = {'zoom': not a.no_zoom, 'captions': not a.no_captions, 'sfx': a.sfx,
-            'uppercase': not a.no_upper, 'caption_y': a.caption_y, 'size': a.size}
+            'uppercase': not a.no_upper, 'caption_y': a.caption_y, 'size': a.size,
+            'hook': not a.no_hook, 'progress': not a.no_progress}
     done = []
     for mpath in metas:
         meta = load_json(mpath)

@@ -51,7 +51,8 @@ python run.py find <project> "never give it to you"         -> ... end 474.95
 Use the `start` of the hook's first words and the `end` of the payoff's last words. Otherwise a
 clip can open with leftover words from the previous sentence.
 
-Before moving on, show the user a short table: #, title, length, hook line, score.
+Then do the second-pass review in that file. Show the user a short table: #, title, length, hook line,
+hook title, score (hook/flow/value), weakness.
 Don't wait for approval unless they asked to review picks first. Keep going.
 
 ## 3. Cut to vertical
@@ -67,7 +68,8 @@ python run.py cut <project>
 ```
 This downloads the video (max 1080p) the first time, snaps every range to whole words, reframes
 each camera shot around the speaker's face (9:16, 1080x1920), and writes `clips/NN-title.mp4`.
-Shots with no detectable face (slides, b-roll) get a blurred-background "fit" layout.
+Pauses over 0.6 s and filler words (um, uh, hmm) are cut out; `--keep-pauses` turns that off for all
+clips, `"tighten": false` in clips.json for one. Shots with no detectable face (slides, b-roll) get a blurred-background "fit" layout.
 Use `--horizontal` to keep 16:9, and `--clips 2,4` to redo only some.
 
 If the user requested raw cuts or no editing, deliver these cuts. Otherwise continue to the
@@ -93,24 +95,27 @@ the emphasis words. Choose the accent like this:
 python run.py edit <project>
 ```
 For each clip this adds:
+- **Hook title**: `hook_text` on a white card at the top for the first 3.2 s.
+- **Progress bar**: a thin accent bar filling along the bottom edge.
 - **Zooms**: it opens on a quick zoom-out, then alternates wide and punched-in framing about
   every 3–5 s on sentence ends, with one or two smooth emphasis zooms and a slow push in between.
   It always scales around the face. Camera cuts and splices get a framing change, which hides
   the jump.
 - **Captions**: 1–3 words at a time, bold, popping in word by word. The spoken word lights up in
-  the accent colour, and the `emphasis` words from clips.json stay highlighted. An `.srt` is also
+  the accent colour, and numbers and the `emphasis` words from clips.json stay highlighted. An `.srt` is also
   written.
 - **Sound**: at most 2 subtle whooshes: one on the opening zoom and one on an emphasis zoom. The voice is lightly compressed, and the
   whole mix is normalised to -14 LUFS.
 
-Options: `--sfx light|none`, `--no-zoom`, `--no-captions`, `--no-upper` (sentence case),
+Options: `--no-hook`, `--no-progress`, `--sfx light|none`, `--no-zoom`, `--no-captions`, `--no-upper` (sentence case),
 `--caption-y 1270` (higher number = lower on screen), `--size 96`, `--engine remotion`.
 Read `references/editing.md` if the user wants a different look.
 
 ## 6. Deliver
 Report the results as a short table: clip, length, file path. Point to
 `output/<project>/edited/` (or `clips/` if not edited) and include each clip's posting caption
-from clips.json. Mention that the files are ready to upload to Shorts, Reels and TikTok.
+from clips.json (and its `platforms` copy), and offer 1–3 concrete improvements where a clip has a
+named weakness. Mention that the files are ready to upload to Shorts, Reels and TikTok.
 
 ## Rules
 - Never invent words. Clips only contain what the speaker actually said.

@@ -13,6 +13,7 @@ Zoom style (adapted from a tested short-form editing engine):
   * scale is always around the speaker's face, so the face stays in place
 """
 import re
+import textwrap
 
 from .common import FPS, H, W
 from . import sfx as sfxlib
@@ -169,6 +170,7 @@ def build_camera(meta):
 # ---------- captions ----------
 
 STRIP = re.compile(r'[.,;:]+$')
+NUMBER = re.compile(r'^[$₹€£]?\d[\d,.]*(%|k|m|bn|x|\+)?$', re.I)
 
 
 def display(word, upper):
@@ -212,7 +214,8 @@ def caption_groups(meta, upper=True, max_words=3, max_chars=15, max_dur=1.6):
                     w['e'] - cur[0]['s'] > max_dur or crosses:
                 flush()
         cur.append({'text': text, 's': w['s'], 'e': w['e'],
-                    'emph': w['w'].lower().strip('.,!?"') in emph})
+                    'emph': w['w'].lower().strip('.,!?"') in emph
+                    or bool(NUMBER.match(w['w'].strip().strip('.,!?"')))})
         if w['w'][-1:] in '.?!':
             flush()
     flush()
@@ -257,6 +260,18 @@ def sfx_cues(transitions, beats, duration, mode='auto', fps=FPS):
     return cues
 
 
+# ---------- on-screen hook ----------
+
+def hook_card(text, duration):
+    if not text or not text.strip():
+        return None
+    upper = text.upper().strip()
+    lines = textwrap.wrap(upper, width=18)
+    if len(lines) > 3:
+        lines = textwrap.wrap(upper, width=24)[:3]
+    return {'lines': lines, 'end': round(min(3.2, duration), 3), 'y': 250, 'size': 68}
+
+
 # ---------- the plan ----------
 
 def build(meta, brand, opts):
@@ -270,6 +285,8 @@ def build(meta, brand, opts):
         'title': meta.get('title'),
         'camera_keys': keys, 'cam': cam,
         'captions': caps,
+        'hook': hook_card(meta.get('hook_text'), meta['duration']) if opts.get('hook', True) else None,
+        'progress': bool(opts.get('progress', True)),
         'caption_style': {
             'font': opts.get('font', 'Montserrat ExtraBold'), 'font_file': opts.get('font_file', 'Montserrat-ExtraBold.ttf'),
             'size': opts.get('size', 96), 'y': opts.get('caption_y', 1270), 'outline': 8, 'uppercase': opts.get('uppercase', True),

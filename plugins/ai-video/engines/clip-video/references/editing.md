@@ -10,6 +10,8 @@ No flashy transitions, emojis or motion graphics.
 | Caption grouping | `clipper/plan.py` `caption_groups` | `max_words=3`, `max_chars=16`, `max_dur=1.6` |
 | Caption look (python engine) | `clipper/edit.py` `write_ass` | font, outline, pop timing |
 | Caption look (remotion engine) | `remotion/src/Clip.tsx` | same, in React |
+| Pause and filler cuts | `clipper/tighten.py` `segments` | `max_gap=0.6`, margins, filler list |
+| Hook title, progress bar | `clipper/plan.py` `hook_card`; `write_ass` / `Clip.tsx` | duration, position, size |
 | Sound effects | `clipper/plan.py` `sfx_cues`, files in `assets/sfx/` | gains in dB, which moments get one |
 | Brand colour | `clipper/brand.py` / `brand.json` in the project | `python run.py brand <project> --accent "#hex"` |
 
@@ -17,6 +19,8 @@ No flashy transitions, emojis or motion graphics.
 - **"Captions higher/lower"**: `--caption-y` (centre line in px out of 1920; 1270 by default,
   about two-thirds down; around 1500 sits lower, around 1100 near mid-chest).
 - **"Bigger/smaller captions"**: `--size` (96 by default).
+- **"Too jumpy" / "it cut my pause"**: `cut --keep-pauses`, or `"tighten": false` on that clip.
+- **"No title card" / "no bar"**: `edit --no-hook` / `--no-progress`.
 - **"Not all caps"**: `--no-upper`.
 - **"No sound effects" / "only one"**: `--sfx none` / `--sfx light`.
 - **"Less zooming"**: `--no-zoom` for none, or raise the 2.8 s minimum in `beat_bounds`.

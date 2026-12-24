@@ -3,12 +3,11 @@
 State, next step and blockers only (plus a CHECKPOINT at the top). Gotchas, bugs, failed attempts and fixes go in `docs/KNOWN-ISSUES.md`.
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-12-07 — Sprint 1
-Built: KNOWN-ISSUES and sprint archive; bug discipline; context guard at 150k.
-Please test: 1. Start a new session in an existing project and run `/new-project:continue` — expect `docs/KNOWN-ISSUES.md` to appear and gotchas to move out of HANDOFF.
+## CHECKPOINT 2026-12-24 — Sprint 2
+Built: scored clip picking with a review pass; pause and filler cuts; hook title, progress bar, number highlighting.
+Please test: 1. New session, `/ai-video:clip` on a real talking video — expect a title card for 3 s, a bottom bar, and tight cuts that do not clip words.
 Need from you: nothing blocking.
 Next sprint (proposed): none.
-Skill improvements: default worker model changed to `opencode/big-pickle` (approved and applied).
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -20,15 +19,15 @@ Skill improvements: default worker model changed to `opencode/big-pickle` (appro
 
 If `/goal` is not available: type `/sprint` (this repo's own skill — works in cloud sessions too).
 
-## State (2026-12-07)
+## State (2026-12-24)
 
-- Sprint: 1 finished and archived; no current sprint
-- Builds: n/a · Tests: pass · Deployed: plugins on main, installed versions checked current 2026-12-07
+- Sprint: 2 finished and archived; no current sprint
+- Builds: n/a · Tests: 14 engine tests pass · Remotion render path changed but not rendered
 
 ## Next step
 
-Nothing planned. For a change, run `/sprint <change>` from the main project folder (not an old worktree).
-Still untested by the owner: the CHECKPOINT test above.
+Nothing planned. For a change, run `/sprint <change>` from the main project folder.
+Still untested by the owner: the CHECKPOINT test above (only a generated test video was used, with no face and made-up word times).
 Parked: plugin lists in README and SKILLS-SETUP differ (`TODO.md` → Parking lot).
 
 ## Blocked / waiting on owner

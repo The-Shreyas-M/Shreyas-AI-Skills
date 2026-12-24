@@ -5,13 +5,15 @@
     python run.py cut <project> --horizontal  # keep 16:9 (no reframe)
 
 Downloads the video the first time (max 1080p). Snaps every range to whole words so nothing is
-cut mid-word, reframes each camera shot around the speaker's face, and writes
-clips/NN-title.mp4 plus clips/NN-title.json (timing, words, focus point) used by `edit`.
+cut mid-word, cuts long pauses and filler words unless --keep-pauses, reframes each camera shot
+around the speaker's face, and writes clips/NN-title.mp4 plus clips/NN-title.json (timing, words,
+focus point) used by `edit`.
 """
 import argparse
 import sys
 from pathlib import Path
 
+from . import tighten
 from .common import die, out_fps, ffmpeg, fmt_ts, load_json, probe, project_dir, save_json, slugify
 from .reframe import analyse_range, plan_shots, shot_filter
 
@@ -68,12 +70,15 @@ def boundary_warnings(ranges, words):
     return warns
 
 
-def build_clip(video, info, clip, words, out_mp4, horizontal=False):
+def build_clip(video, info, clip, words, out_mp4, horizontal=False, keep_pauses=False):
     src_w, src_h = info['width'], info['height']
     fps = out_fps(info.get('fps', 30))
     parts, inputs, chains, labels = [], [], [], []
     timeline = 0.0
+    snapped_total = 0.0
     clip_words, shots_out, splices = [], [], []
+    valid = [k for k, (s, e) in enumerate(clip['ranges']) if snap_range(s, e, words)]
+    last_k = valid[-1] if valid else None
     for k, (s, e) in enumerate(clip['ranges']):
         snapped = snap_range(s, e, words)
         if not snapped:
@@ -82,14 +87,30 @@ def build_clip(video, info, clip, words, out_mp4, horizontal=False):
         start, end, i0, i1 = snapped
         end = min(end, info['duration'])
         dur = end - start
-        inputs += ['-ss', f'{start:.3f}', '-t', f'{dur:.3f}', '-i', str(video)]
-        n = len(parts)
+        snapped_total += dur
         if horizontal:
-            chains.append(f'[{n}:v]fps={fps},setsar=1,format=yuv420p[v{n}]')
-            shots = [{'a': 0, 'b': dur, 'mode': 'horizontal', 'focus': [src_w / 2, src_h * 0.4]}]
+            range_shots = [{'a': 0, 'b': dur, 'mode': 'horizontal', 'focus': [src_w / 2, src_h * 0.4]}]
         else:
-            shots = plan_shots(analyse_range(video, start, dur, src_w, src_h), src_w, src_h)
-            if len(shots) == 1:
+            range_shots = plan_shots(analyse_range(video, start, dur, src_w, src_h), src_w, src_h)
+        rw = words[i0:i1 + 1]
+        pieces, kept = ([(start, end)], rw) if keep_pauses or clip.get('tighten') is False \
+            else tighten.segments(start, end, rw)
+        piece_words = [[] for _ in pieces]
+        for w in kept:
+            mid = (w['s'] + w['e']) / 2
+            for p, (a, b) in enumerate(pieces):
+                if a <= mid <= b:
+                    piece_words[p].append(w)
+                    break
+        for p, (a, b) in enumerate(pieces):
+            pdur = max(1, round((b - a) * fps)) / fps   # whole frames, so many jump cuts never drift
+            b = a + pdur
+            inputs += ['-ss', f'{a:.3f}', '-t', f'{pdur:.3f}', '-i', str(video)]
+            n = len(parts)
+            shots = tighten.slice_shots(range_shots, a - start, b - start)
+            if horizontal:
+                chains.append(f'[{n}:v]fps={fps},setsar=1,format=yuv420p[v{n}]')
+            elif len(shots) == 1:
                 chains.append(shot_filter(f'{n}:v', shots[0], src_w, src_h, f'v{n}', fps))
             else:
                 sub = ''.join(f'[{n}s{j}]' for j in range(len(shots)))
@@ -98,20 +119,21 @@ def build_clip(video, info, clip, words, out_mp4, horizontal=False):
                     chains.append(shot_filter(f'{n}s{j}', sh, src_w, src_h, f'v{n}_{j}', fps))
                 chains.append(''.join(f'[v{n}_{j}]' for j in range(len(shots))) +
                               f'concat=n={len(shots)}:v=1:a=0[v{n}]')
-        fade = 0.12 if k == len(clip['ranges']) - 1 else 0.03   # softer tail on the clip's last word
-        chains.append(f'[{n}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.01,'
-                      f'afade=t=out:st={max(0, dur - fade):.3f}:d={fade}[a{n}]')
-        labels.append(f'[v{n}][a{n}]')
-        for w in words[i0:i1 + 1]:
-            clip_words.append({**w, 's': round(w['s'] - start + timeline, 3),
-                               'e': round(w['e'] - start + timeline, 3)})
-        for sh in shots:
-            shots_out.append({'t0': round(sh['a'] + timeline, 3), 't1': round(sh['b'] + timeline, 3),
-                              'mode': sh['mode'], 'focus': sh['focus']})
-        if timeline > 0:
-            splices.append(round(timeline, 3))
-        parts.append((start, end))
-        timeline += dur
+            fade = 0.12 if k == last_k and p == len(pieces) - 1 else 0.03  # softer tail on the clip's last word
+            chains.append(f'[{n}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.01,'
+                          f'afade=t=out:st={max(0, pdur - fade):.3f}:d={fade}[a{n}]')
+            labels.append(f'[v{n}][a{n}]')
+            for w in piece_words[p]:
+                clip_words.append({**w,
+                                   's': round(min(max(w['s'] - a + timeline, timeline), timeline + pdur), 3),
+                                   'e': round(min(max(w['e'] - a + timeline, timeline), timeline + pdur), 3)})
+            for sh in shots:
+                shots_out.append({'t0': round(sh['a'] + timeline, 3), 't1': round(sh['b'] + timeline, 3),
+                                  'mode': sh['mode'], 'focus': sh['focus']})
+            if timeline > 0:
+                splices.append(round(timeline, 3))
+            parts.append((a, b))
+            timeline += pdur
     if not parts:
         return None
     n = len(parts)
@@ -122,7 +144,8 @@ def build_clip(video, info, clip, words, out_mp4, horizontal=False):
            '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', tmp)
     tmp.replace(out_mp4)
     return {'fps': fps, 'parts': [[round(a, 3), round(b, 3)] for a, b in parts], 'duration': round(timeline, 3),
-            'shots': shots_out, 'splices': splices, 'words': clip_words}
+            'shots': shots_out, 'splices': splices, 'words': clip_words,
+            'removed': round(snapped_total - timeline, 3)}
 
 
 def main():
@@ -130,6 +153,7 @@ def main():
     ap.add_argument('project')
     ap.add_argument('--clips', default=None, help='comma list of clip ids, e.g. 1,3')
     ap.add_argument('--horizontal', action='store_true', help='keep the original 16:9 framing')
+    ap.add_argument('--keep-pauses', action='store_true', help='do not cut long pauses and filler words')
     ap.add_argument('--check', action='store_true', help='only check clip boundaries, cut nothing')
     a = ap.parse_args()
 
@@ -174,15 +198,17 @@ def main():
         name = f'{cid:02d}-{slugify(clip.get("title", "clip"), 40)}'
         out = out_dir / f'{name}.mp4'
         print(f'-> clip {cid}: "{clip.get("title")}"  ranges={clip["ranges"]}')
-        meta = build_clip(video, info, clip, words, out, a.horizontal)
+        meta = build_clip(video, info, clip, words, out, a.horizontal, a.keep_pauses)
         if not meta:
             print('   ! skipped (no words in its ranges)')
             continue
         meta.update({'id': cid, 'name': name, 'title': clip.get('title'), 'hook': clip.get('hook'),
+                     'hook_text': clip.get('hook_text'),
                      'emphasis': clip.get('emphasis', []), 'file': out.name})
         save_json(out_dir / f'{name}.json', meta)
         modes = sorted({s['mode'] for s in meta['shots']})
-        print(f'   ok {out.name}  {meta["duration"]:.1f}s, {len(meta["shots"])} shot(s), {"/".join(modes)}')
+        print(f'   ok {out.name}  {meta["duration"]:.1f}s, {len(meta["shots"])} shot(s), {"/".join(modes)}, '
+              f'{meta["removed"]:.1f}s of dead air cut')
         done.append(out)
 
     print(f'\nDONE: {len(done)} clip(s) in {out_dir}')

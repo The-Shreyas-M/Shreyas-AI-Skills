@@ -12,7 +12,7 @@ Workspace: its path is in `~/.claude/ai-video-editor.json` (key `workspace`; def
 1. Locate the folder. If it is missing, set it up: `python ~/.claude/tools/video/studio/scripts/setup_workspace.py` (creates folders, rules, posting module, posting venv; re-runnable).
 2. Identify the videos (the user says a file name or "whatever is in Raw Footage"). Do not read or transcribe them yourself.
 3. **Delegate the whole edit** (this is what keeps tokens low). Pick one:
-   - **Free model first**: write the brief to `.oc/<job>.md` in the workspace and run `opencode run -m opencode/beam-free` with the tested command (knowledge base `approach.md`). Fall back to the options below only if it fails twice.
+   - **Free model first**: write the brief to `.oc/<job>.md` in the workspace and run `opencode run -m opencode/big-pickle` with the tested command (knowledge base `approach.md`). Fall back to the options below only if it fails twice.
    - Subagent: `Agent` tool, `general-purpose`, prompt = a brief of at most 10 lines: working folder, the file(s), desired output (e.g. "3 Shorts of 20-40 s + cleaned long cut"), style notes, "read CLAUDE.md in that folder and follow it; report at most 150 words: table file|length|title; do not post".
    - Separate session (user wants to watch/steer it): `start_session` with `cwd` = the folder, same brief.
    - Headless: `run-edit.ps1 "<brief>"` in the folder (runs `claude -p`).

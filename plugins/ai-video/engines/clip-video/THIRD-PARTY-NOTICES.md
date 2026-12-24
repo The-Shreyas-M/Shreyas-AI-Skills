@@ -2,6 +2,9 @@
 
 - **Clipping code:** MIT, copyright 2026 Claude Clipping Tool contributors. See `LICENSE`.
   Upstream: https://github.com/Plextrang/Claude-Video-Clipper
+- **Ideas adapted from Clipmint** (MIT, BencStudio, https://github.com/bennettc1213/clipmint-app):
+  the hook/flow/value scoring rubric and calibration, the editor review pass, the on-screen hook
+  title, pause and filler-word cutting and the progress bar. Written anew for this engine.
 - **Montserrat font files:** SIL Open Font License 1.1. Full notice: `assets/fonts/OFL.txt`.
   The optional Remotion font copy uses the same license.
 - **YuNet 2023mar model:** MIT, copyright 2020 Shiqi Yu. Full notice: `assets/models/LICENSE`.

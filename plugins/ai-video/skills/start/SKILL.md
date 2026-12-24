@@ -27,7 +27,7 @@ If arguments were given, infer both. Otherwise ask ONE `AskUserQuestion` with tw
 ## Step 3: the standard pipeline (every route)
 1. **Intake**: confirm files or script; never touch originals (`Raw Footage/` is read-only).
 2. **Plan in one table** (clips, length, hook/title) only if the job is large; otherwise just do it.
-3. **Edit/create through a worker**, not in this chat: brief of at most 10 lines, report of at most 150 words (table file | length | title). Worker order: free model via `opencode run` (default `opencode/beam-free`, brief in a file, the tested command from the knowledge base `approach.md`) -> a Claude subagent only if opencode fails twice. Output into the workspace `Exports/<project>/`.
+3. **Edit/create through a worker**, not in this chat: brief of at most 10 lines, report of at most 150 words (table file | length | title). Worker order: free model via `opencode run` (default `opencode/big-pickle`, brief in a file, the tested command from the knowledge base `approach.md`) -> a Claude subagent only if opencode fails twice. Output into the workspace `Exports/<project>/`.
 4. **Check** frames, levels, captions; say plainly that audio was not heard.
 5. **Review gate**: the owner watches and approves; notes one at a time.
 6. **Account gate**: ask WHICH accounts/channels and WHEN. Never assume. Offer "none, I post manually".

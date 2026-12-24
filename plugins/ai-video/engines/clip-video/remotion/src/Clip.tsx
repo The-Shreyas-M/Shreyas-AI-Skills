@@ -11,10 +11,13 @@ export type ClipProps = {
   width: number;
   height: number;
   frames: number;
+  duration: number;
   cam: [number, number, number][];
   captions: Group[];
   caption_style: {font: string; font_file: string; size: number; y: number; outline: number};
   brand: {accent: string; text: string; outline: string};
+  progress?: boolean;
+  hook?: {lines: string[]; end: number; y: number; size: number} | null;
 };
 
 const loaded = new Set<string>();
@@ -115,13 +118,93 @@ const Captions: React.FC<Pick<ClipProps, 'captions' | 'caption_style' | 'brand' 
   );
 };
 
+// ------------------------------------------------------------ hook title
+const HookCard: React.FC<{hook: NonNullable<ClipProps['hook']>; fps: number; font: string}> = ({
+  hook,
+  fps,
+  font,
+}) => {
+  const t = useCurrentFrame() / fps;
+  if (t >= hook.end) return null;
+  const scale = interpolate(t, [0, 0.18], [0.8, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  });
+  const opacity = interpolate(t, [Math.max(0, hook.end - 0.35), hook.end], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  return (
+    <AbsoluteFill style={{opacity}}>
+      <div
+        style={{
+          position: 'absolute',
+          left: 60,
+          right: 60,
+          top: hook.y,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
+          transform: `scale(${scale})`,
+          transformOrigin: '50% 0%',
+          fontFamily: `'${font}'`,
+          fontSize: hook.size,
+          lineHeight: 1.15,
+        }}
+      >
+        {hook.lines.map((line, i) => (
+          <div
+            key={i}
+            style={{
+              backgroundColor: '#FFFFFF',
+              color: '#000000',
+              borderRadius: 16,
+              padding: '8px 24px',
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {line}
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------ progress bar
+const ProgressBar: React.FC<{duration: number; accent: string; fps: number}> = ({duration, accent, fps}) => {
+  const t = useCurrentFrame() / fps;
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: 0,
+          width: 1080,
+          height: 14,
+          backgroundColor: 'rgba(255,255,255,0.25)',
+        }}
+      >
+        <div style={{width: 1080 * Math.min(1, t / duration), height: 14, backgroundColor: accent}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const Clip: React.FC<ClipProps> = (p) => {
-  useFont(p.caption_style?.font ?? 'Montserrat ExtraBold', p.caption_style?.font_file ?? 'Montserrat-ExtraBold.ttf');
+  const font = p.caption_style?.font ?? 'Montserrat ExtraBold';
+  useFont(font, p.caption_style?.font_file ?? 'Montserrat-ExtraBold.ttf');
   if (!p.src) return <AbsoluteFill style={{backgroundColor: 'black'}} />;
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Camera src={p.src} cam={p.cam} />
       <Captions captions={p.captions} caption_style={p.caption_style} brand={p.brand} fps={p.fps} />
+      {p.hook && <HookCard hook={p.hook} fps={p.fps} font={font} />}
+      {p.progress !== false && <ProgressBar duration={p.duration} accent={p.brand.accent} fps={p.fps} />}
     </AbsoluteFill>
   );
 };

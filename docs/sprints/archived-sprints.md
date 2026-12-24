@@ -2,6 +2,16 @@
 
 History only: **never read this by default.** Newest first. Anything still useful was copied to `docs/KNOWN-ISSUES.md` or `docs/DECISIONS.md` before archiving.
 
+## Sprint 2 — clip quality (R6)
+
+- [x] T1 [oc] R6 pause and filler removal (`tighten.py`, `cut.py`) — 14 engine tests OK; test cut removed 2.4 s
+- [x] T2 [oc] R6 hook title, progress bar, number highlight (`plan.py`, `edit.py`, `Clip.tsx`) — test render frames show card and bar; Remotion not rendered
+- [x] T3 [me] R6 picking rubric, review pass, skill docs — diff reviewed
+
+**Done when:** engine tests pass, a test render shows title and bar, `claude plugin validate .` passes.
+
+Archived 2026-12-24.
+
 ## Sprint 1 — new-project uses fewer tokens and produces fewer bugs — 2026-12-07
 
 - [x] T1 [me] (R1) KNOWN-ISSUES template, HANDOFF without gotchas — check: scaffold a throwaway project — evidence: both files present as described
