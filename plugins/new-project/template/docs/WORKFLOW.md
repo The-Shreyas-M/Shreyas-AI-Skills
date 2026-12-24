@@ -233,7 +233,7 @@ The skills that run this project (`new-project`, `iot-engineer`, `shreyas-worksp
 
 ## Scope and quality guard
 
-- **Nothing saved outside the project repo without asking.** Before writing any project file, backup or artefact outside the repo, ask the owner. Private files (firmware dumps, secrets, private pin maps) go in `.private/` inside the repo, git-ignored, and workers never read it. Scratch files and logs go in `.oc/`.
+- **Everything stays inside the project repo.** Do not create folders or files outside it: project files, backups, artefacts, test projects, clones and temporary scripts all go inside (scratch in `.oc/`, private things such as firmware dumps, secrets and private pin maps in git-ignored `.private/`, which workers never read). If something cannot live in the repo, ask the owner for approval first and say where it would go and why.
 - No feature, option, abstraction or dependency that no R-id requires.
 - Prefer built-ins and well-known libraries over new code. Smallest change that passes the check.
 - Do not refactor working code unless a task says so.
