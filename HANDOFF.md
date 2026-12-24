@@ -21,12 +21,13 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 ## State (2026-12-24)
 
-- Sprint: 2 finished and pushed; 3 in progress (T1, T2 split screen done; T3–T5 open)
+- Sprint: 2 finished and pushed; 3 in progress (T1–T3 done; T4, T5 open)
 - Builds: n/a · Tests: 30 engine tests pass · Remotion render path changed but not rendered
 
 ## Next step
 
-Sprint 3 T3: the R8 gap table, shown to the owner, then T4–T5. Push when done: the owner asked for pushes on this work.
+T4: one shared reference (0–99 hook/flow/value rubric, second-pass review, hook title, per-platform copy), linked from `skills/{start,shorts,faceless,post}`, the Shorts engine SKILL and `studio/assets/workspace/CLAUDE.md`.
+T5 (`make_short.py`): cut pauses over 0.6 s and fillers inside a line (only gaps between lines are cut now); highlight numbers and `emphasis` words. Also fix: the clip engine's split-screen hook at y=120 sits in the top 220 px UI zone the studio rules forbid. Push when done: the owner asked for pushes on this work.
 Still untested by the owner: the CHECKPOINT test above (only a generated test video was used, with no face and made-up word times). Split screen was only run on a composite two-face still; it needs a real two-person podcast.
 Parked: plugin lists in README and SKILLS-SETUP differ (`TODO.md` → Parking lot).
 
