@@ -21,12 +21,12 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 ## State (2026-12-24)
 
-- Sprint: 2 finished and archived; no current sprint
+- Sprint: 2 finished and pushed; 3 planned, not started
 - Builds: n/a · Tests: 14 engine tests pass · Remotion render path changed but not rendered
 
 ## Next step
 
-Nothing planned. For a change, run `/sprint <change>` from the main project folder.
+Run Sprint 3 in `TODO.md` (R7 split screen, then R8 across `ai-video`). Push when done: the owner asked for pushes on this work.
 Still untested by the owner: the CHECKPOINT test above (only a generated test video was used, with no face and made-up word times).
 Parked: plugin lists in README and SKILLS-SETUP differ (`TODO.md` → Parking lot).
 

@@ -4,7 +4,15 @@ Rules: top to bottom. Every task cites an R-id and has a check. Tick with one li
 Every task carries a tag: `[oc]` = a free model via `opencode run` writes it (the default), `[me]` = orchestrator, `[tool]` = orchestrator with its own tool (browser, image viewing). See `docs/WORKFLOW.md` → Routing.
 This file holds the **current sprint only**; the rest are one-line milestones. A finished sprint moves to `docs/sprints/archived-sprints.md` (WORKFLOW → "Sprint end").
 
-_No current sprint. See the CHECKPOINT in `HANDOFF.md`._
+## Sprint 3 — split screen and quality across ai-video (R7, R8)
+
+- [ ] T1 [me] R7 design split screen: `clipper/reframe.py` keeps only the largest face per shot; add a `split` mode (two steady faces, top/bottom crops in `shot_filter`), caption position at the seam, no face-centred punch-in that cuts a head off — check: design note in DECISIONS
+- [ ] T2 [oc] R7 implement it with tests — check: engine tests, rendered frame shows both faces (needs real two-person footage for the final check)
+- [ ] T3 [me] R8 gap table for `skills/{start,shorts,faceless,post,clip}` and `engines/{shorts-from-main-video,studio,scripts}` against R6: already has / add / not applicable — check: table shown to owner
+- [ ] T4 [me] R8 one shared reference (hook rubric, review pass, hook title, platform copy) that the skills point to, instead of copies — check: diff review
+- [ ] T5 [oc] R8 engine changes from T3, main-video Shorts first — check: tests and a test render
+
+**Done when:** tests pass, test renders show the split screen and the main-video changes, `claude plugin validate .` passes.
 
 ## Later milestones (not planned yet)
 
