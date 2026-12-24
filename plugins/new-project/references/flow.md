@@ -118,6 +118,7 @@ One goal per sprint. At the checkpoint the owner tests, gives feedback, and past
 
 ## Hard rules
 
+- **Nothing saved outside the project repo without asking.** Before writing any project file, backup or artefact outside the repo, ask the owner. Private files (firmware dumps, secrets, private pin maps) go in `.private/` inside the repo, git-ignored, and workers never read it. Scratch files and logs go in `.oc/`.
 - **opencode first.** On every project the default writer of code, tests, config and docs is a free model through `opencode run` with an exact brief. Every Claude subagent spawn (haiku or sonnet) costs 60k+ tokens of the owner's plan, so those are escalation only: after opencode fails its ladder, or in cloud sessions. Tiny jobs you do yourself.
 - **Confidentiality is a required interview answer** (personal / client-employer). Write it into `CLAUDE.md` → Confidential; never leave the placeholder. Unanswered → ask before any delegation. Either answer keeps opencode on.
 

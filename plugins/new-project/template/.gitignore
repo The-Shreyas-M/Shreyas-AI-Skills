@@ -1,2 +1,4 @@
 # opencode briefs and logs
 .oc/
+# private files, never committed
+.private/
