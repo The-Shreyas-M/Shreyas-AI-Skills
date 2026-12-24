@@ -44,7 +44,7 @@ Load one sub-skill at a time. Background knowledge is in `references/`: `electro
 3. **Pins and values come from evidence** — datasheet, schematic, working firmware, or confirmed on the board — never from memory of a similar part. Mark anything unconfirmed.
 4. **Safety first:** mains voltage, lithium batteries and motors get an explicit warning and an isolated/fused design. Never tell the owner to probe live mains.
 5. **Only what was asked.** Reuse framework built-ins and maintained libraries. One module per protocol; products are glue.
-6. Do not flash unknown boards, burn eFuses or enable Secure Boot / flash encryption unless the owner says so now. Do not commit or push unless asked; check `git diff --cached` for secrets first.
+6. **Safety levels.** *Reversible* (build, read chip info, flash your own devkit): go ahead. *Destructive* (erase, first flash of a board you did not build or that runs real firmware): read back the whole flash first, keep it where it is private and git-ignored, then ask. *Permanent* (eFuses, Secure Boot, flash encryption, read/write protection): only when the owner approves that exact step now, and the owner runs it. A project that can reach these gets a hook that refuses them and `CONFIG_EFUSE_VIRTUAL=y` for testing. Do not flash unknown boards. Do not commit or push unless asked; check `git diff --cached` for secrets first.
 
 ## 4. Orchestration — good hardware work for few tokens
 

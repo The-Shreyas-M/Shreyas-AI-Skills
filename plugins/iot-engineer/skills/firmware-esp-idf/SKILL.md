@@ -16,6 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/esp-idf-stack.md` — it is the full meth
 Read its `AGENTS.md`/`HANDOFF.md` first; its rules win over this skill. Copy the pattern of the nearest existing module. Keep `buildcheck` (or the main app) building clean after every module.
 
 ## Always
+- Keep pins in board profiles (sdkconfig fragments), not in components; private boards get a git-ignored profile. A devkit's default LED/button pins are never assumed on another board.
 - Header first, fully commented; pure logic in files without IDF includes + a host test; tunables in Kconfig; pins only in Kconfig/`sdkconfig.defaults` and mirrored in `docs/WIRING.md`.
 - IDF APIs change between versions — check the installed version's headers or docs (`$IDF_PATH/components/...`) instead of remembered signatures; grep the header yourself (one command) — never an agent for a lookup.
 - Use the filtered build script; never paste full build logs into context.

@@ -56,6 +56,13 @@ Rule: "check datasheet" = not verified here. Read the datasheet for the exact pa
 - ALL ESP32-family GPIO are 3.3 V logic and NOT 5 V tolerant. 5 V signal in: level shifter or divider. 5 V out to 3.3 V device: shifter.
 - Boot messages: UART0 prints ROM log at 115200; classic GPIO15 low silences it.
 
+## Classic and S3 from one code base
+
+- S3 only: native USB (OTG and Serial-JTAG), AI vector instructions, octal PSRAM. Classic only: Bluetooth Classic (A2DP/SPP), internal Ethernet MAC, DAC.
+- Neither drives RS485, Ethernet or HDMI from bare GPIO: RS485 needs a transceiver, Ethernet needs a PHY (classic) or an SPI MAC such as W5500 (S3).
+- Wi-Fi AP and STA share one radio: the AP follows the STA's channel.
+- esptool 4.x spells commands with underscores (`get_security_info`, `flash_id`, `read_flash`); 5.x uses hyphens.
+
 ## Memory and partition sizing
 
 | Flash | Layout | Fits |
