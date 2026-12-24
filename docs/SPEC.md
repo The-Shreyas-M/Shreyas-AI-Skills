@@ -18,6 +18,7 @@ Add the marketplace, install a plugin, run its slash command (see `README.md`).
 | R3 | Every bug fixed gets a regression test or written manual check and a KNOWN-ISSUES line; a task is done only when its check passes in shown output | Must | in WORKFLOW quality guard and brief format |
 | R4 | Context guard warns at 150k | Must | fires at 150000, silent at 149999 |
 | R5 | No hard rule leaves the always-read files; template `CLAUDE.md` under 1k tokens | Must | diff review, size check |
+| R6 | `ai-video` clips: scored picking rubric with a second review pass and per-platform copy; pauses and filler words cut; on-screen hook title; progress bar; numbers highlighted | Must | engine tests pass; a test render shows the title and bar |
 
 ## 4. Non-goals
 - No new dependencies or build system.
