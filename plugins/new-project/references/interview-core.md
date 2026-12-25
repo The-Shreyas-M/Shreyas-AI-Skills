@@ -31,6 +31,7 @@ under Assumptions in SPEC.
 **Working style**
 - When should I stop and ask you: end of each sprint (default), or only at version milestones?
 - Commit policy: commit per task and push at each checkpoint (default), or no push until you say?
+- **Project browser:** want a persistent Chrome profile inside this repo (`.chrome-profile/`, gitignored) that Playwright attaches to, so this project has its own logins and cookies? Recommend yes for anything that signs in to sites, fills forms or scrapes; no for pure firmware or offline tools. (Default: ask; never assume.)
 - Will the code be handed to someone else (company, teammate)? If yes, what docs do they need?
 
 

@@ -77,6 +77,11 @@ plugin's `references/chips.md` if that plugin is installed. Rules:
 3. You write Sprint 1 in `TODO.md` (current sprint only), each task tagged `[oc]` / `[me]` / `[tool]` (most are `[oc]`) (3–7 tasks, each task cites an R-id and has a check). Later sprints stay as one-line milestones — plan them when reached.
 4. Delegate the rest with a brief that contains the facts — to a free model through `opencode run` (exact brief and tested command in the template's `docs/WORKFLOW.md`): fill the `{{placeholders}}` in `CLAUDE.md`, `HANDOFF.md`, `docs/DECISIONS.md`, `docs/KNOWN-ISSUES.md`, `docs/sprints/archived-sprints.md`; append type-appropriate entries to the existing `.gitignore` (keep the `.oc/` line); for hardware projects create `docs/WIRING.md` (iot-engineer format); fill `docs/TOOLCHAIN.md` with every tool the stack needs. Then check its diff.
    Also have it register the project: if `~/.claude/workspace-registry.txt` exists, run the `shreyas-workspace-replicate:log-tool` skill for the new project and its tools.
+   **Project browser (only if the owner said yes in the interview):** give the project its own persistent Chrome, never shared with other projects or the owner's daily profile.
+   - Append `.chrome-profile/` to `.gitignore` (it holds logins and cookies; it must never be committed).
+   - Create `tools/open_chrome.ps1`: starts real headed Chrome with `--user-data-dir=<repo>\.chrome-profile` (quote the path, folders have spaces), `--remote-debugging-port=<port>`, `--no-first-run`, `--no-default-browser-check`. Pick a free port per project (9340, 9341, ...) and write it in `CLAUDE.md`; never use 9333 or 9335 (other projects own them). Reference: Project Job Cracking `engine/open_chrome.ps1`.
+   - Playwright (sync) attaches with `connect_over_cdp("http://127.0.0.1:<port>")`; scripts open their own tab and close it, and never close the browser. The owner signs in, solves CAPTCHAs and clicks Submit themselves; never type passwords.
+   - Add Playwright to the stack and a row to `docs/TOOLCHAIN.md`; tell the owner the port and how to reopen it.
 5. Show the owner a ≤15-line summary: what v1 is, what is out of scope, sprint 1 tasks, stack, where it runs. Ask: **"Green flag to build?"** Apply corrections to SPEC first.
 
 ## Phase 5 — Where it runs
