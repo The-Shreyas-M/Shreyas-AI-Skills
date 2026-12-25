@@ -81,6 +81,7 @@ plugin's `references/chips.md` if that plugin is installed. Rules:
    - Append `.chrome-profile/` to `.gitignore` (it holds logins and cookies; it must never be committed).
    - Create `tools/open_chrome.ps1`: starts real headed Chrome with `--user-data-dir=<repo>\.chrome-profile` (quote the path, folders have spaces), `--remote-debugging-port=<port>`, `--no-first-run`, `--no-default-browser-check`. Pick a free port per project (9340, 9341, ...) and write it in `CLAUDE.md`; never use 9333 or 9335 (other projects own them). Reference: Project Job Cracking `engine/open_chrome.ps1`.
    - Playwright (sync) attaches with `connect_over_cdp("http://127.0.0.1:<port>")`; scripts open their own tab and close it, and never close the browser. The owner signs in, solves CAPTCHAs and clicks Submit themselves; never type passwords.
+   - **Standing rule (write it into the project's `CLAUDE.md`):** before any Playwright or browser step, probe `http://127.0.0.1:<port>/json/version`; if it does not answer, run `tools/open_chrome.ps1` yourself and wait until it does. Never ask the owner to open it, and never kill or reuse a Chrome you did not start.
    - Add Playwright to the stack and a row to `docs/TOOLCHAIN.md`; tell the owner the port and how to reopen it.
 5. Show the owner a ≤15-line summary: what v1 is, what is out of scope, sprint 1 tasks, stack, where it runs. Ask: **"Green flag to build?"** Apply corrections to SPEC first.
 
