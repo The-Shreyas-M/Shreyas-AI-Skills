@@ -84,7 +84,7 @@ The API has **no scheduled-publish option**. A reel goes live when `post.py run 
 Proven in a live project in 2026 (4 Instagram accounts, 1,900+ queued reels). Free plan, no card. The laptop renders and uploads once; after that the Worker posts everything.
 
 **Pieces**
-1. **Video hosting: Google Drive.** `rclone copy <renders> gdrive:<folder>/reels --include "*.mp4"`. Share the **folder** once as "anyone with the link"; every file inside inherits it (no per-file `rclone link`). Each file's URL is `https://drive.usercontent.google.com/download?id=<FILE_ID>&export=download&confirm=t`, which returns `video/mp4` with no login. Get the ids with `rclone lsjson gdrive:<folder>/reels`. Free Drive is 15 GB; about 2,000 short reels used under 5 GB. **Before a bulk upload, create your own Google OAuth client_id for rclone** (free, about 10 min): rclone's shared client is rate-limited project-wide (Drive 403 `RATE_LIMIT_EXCEEDED`), and we saw about 1 file per minute at worst. Upload in posting-date order, so a slow upload still covers the first days.
+1. **Video hosting: Google Drive, through rclone with your own Google client.** Set it up once with "Google Drive setup" below, then for each batch: `rclone copy <renders> <remote>:<folder>/reels --include "*.mp4"`. Share the **folder** once as "anyone with the link"; every file inside inherits it (no per-file `rclone link`). Each file's URL is `https://drive.usercontent.google.com/download?id=<FILE_ID>&export=download&confirm=t`, which returns `video/mp4` with no login. Get the ids with `rclone lsjson <remote>:<folder>/reels --files-only`. Free Drive is 15 GB; about 2,000 short reels used under 5 GB. Upload in posting-date order, so a slow upload still covers the first days.
 2. **Cloudflare account:** an API token with *Workers Scripts: Edit*, *Workers KV Storage: Edit* and *Account Settings: Read*, plus the account id, both in the git-ignored env file as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `wrangler` (npm) reads them from the environment, so there is no `wrangler login`. Pick a workers.dev subdomain once in the dashboard.
 3. **KV namespace** (one, for example `wa_state`, binding `WA`). Keys:
    - `q:YYYY-MM-DD` (local posting date) → array of `{id, slot, handle, at (unix UTC seconds), video_id, caption}`.
@@ -97,6 +97,28 @@ Proven in a live project in 2026 (4 Instagram accounts, 1,900+ queued reels). Fr
    - a `/status` route returns today's items, their states and any halts (no secrets).
    Test it in Node with a fake KV and fake fetch before deploying; then do one live dry tick (`DRY_RUN="1"`) that only checks each username, and switch to `"0"` on the owner's yes.
 5. **Filling the queue:** a laptop script turns the content plan plus the Drive ids into wrangler bulk format (`[{key, value}]`), then `wrangler kv bulk put queue.json --binding WA --remote`. Seed `led:` keys as `posted` for reels that are already live, so they are never posted twice.
+
+### Google Drive setup (own client, one remote per project)
+
+Do not use rclone's built-in Google client (an empty `client_id` in the remote). It is shared by all rclone users, heavily rate-limited (Drive 403 `RATE_LIMIT_EXCEEDED`, about 1 file per minute at worst), and rclone itself warns that it is being retired.
+
+1. **Ask the owner which Google account's Drive holds the videos, before any sign-in.** Do not infer it from the browser's signed-in account or from free space: extra storage can be a temporary plan.
+2. In a Google Cloud project (the one used for YouTube posting is fine): enable the **Google Drive API**, then create an OAuth client of type **Desktop app**. The project can belong to a different Google account from the Drive: files go to whichever account signs in. Save the id and secret straight into a git-ignored file or rclone's config; never print or screenshot them. The consent screen must be "In production", or the login expires after 7 days.
+3. Add a **new** remote for the project (type `drive`, that client, scope `drive.file`). Back up `rclone.conf` first and leave existing remotes alone. The owner signs in and clicks Allow.
+4. **Check the account before the first upload:** run `rclone about <remote>:` (this renews the login), then `GET https://www.googleapis.com/drive/v3/about?fields=user(emailAddress),storageQuota` with the remote's token. Wrong account → stop, save nothing, upload nothing.
+5. Create the folder, share it, upload one tiny file, open its public URL without a login, then delete only that file.
+
+A second project on the same Drive can copy the remote's section under a new name; it needs no new client or sign-in.
+
+**Moving a project that already has uploads to a new client**
+- With `drive.file`, a client sees only the files it created. The old files and folder look missing through the new remote. They are still there, and their public links keep working: never re-upload them.
+- Keep the old remote and its files until every reel in the queue has posted. The queue holds the old file ids.
+- Use a **new folder name**. The same name would silently create a second folder that is not shared.
+- **Merge** new ids into the saved id list; never overwrite it with a listing of the new folder. Stop if one file name has two ids. Skip any reel that already has an id, after checking that its public link still returns `video/mp4` at the right size.
+
+**Before each batch:** check the free space (`rclone about <remote>:`), and remember that projects on one account share it. Posted videos can be deleted after the whole batch is live, with the owner's OK. Never run `rclone cleanup`: it empties the trash of the whole Drive.
+
+Do not remove the app from the Google account's connected apps to "tidy up": every login made through that Cloud project on that account stops, which can include YouTube posting.
 
 **Rules that keep it safe**
 - The Worker writes only `led:` and `halt:` keys, never `q:` keys. So adding reels later means rebuilding the queue and putting **only the `q:` days that changed**. Diff each day against `wrangler kv key get` first: only the new items may differ. Never re-put `led:` seeds over a live queue.
@@ -118,7 +140,7 @@ Failures:
 - The business portfolio can be created with a different email from the developer login. That is fine.
 - A token's host must match its type (see the table above). Using the wrong host returns "Invalid OAuth access token".
 - Development-mode apps: the first real trial reel is the test. Confirm from another account that a non-follower can see it, and that the app labels it a trial.
-- **Trial reels + local upload = NORMAL reel** (silently, 2026-11-22). `post.py` now refuses that combination. Use `upload: "url"` for trials, and test the first one on your least important account. Check right after publishing: `GET /<media_id>?fields=is_shared_to_feed` was `True` for the wrongly normal reels and `False` for real trial reels (url route, 2026-11-22). Stop if it is not `False`. Public video URL that worked: Google Drive via rclone, `rclone link` → `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t` (serves `video/mp4`).
+- **Trial reels + local upload = NORMAL reel** (silently, 2026-11-22). `post.py` now refuses that combination. Use `upload: "url"` for trials, and test the first one on your least important account. Check right after publishing: `GET /<media_id>?fields=is_shared_to_feed` was `True` for the wrongly normal reels and `False` for real trial reels (url route, 2026-11-22). Stop if it is not `False`. Public video URL that worked: Google Drive via rclone (see "Google Drive setup"), file shared publicly → `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t` (serves `video/mp4`).
 
 ## Security
 
